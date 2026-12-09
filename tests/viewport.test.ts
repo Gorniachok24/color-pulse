@@ -31,4 +31,17 @@ describe('computeLayout', () => {
       expect(L.instructionY).toBeLessThan(h);
     }
   });
+
+  it('keeps the HUD and shooting indicator above the ring and clear of each other', () => {
+    for (const [w, h] of [[1170, 2289], [750, 1334], [2048, 1536], [320, 480]] as const) {
+      const L = computeLayout(w, h);
+      const ringTop = L.ringY - L.ringRadius - L.ringThickness * 1.3;
+      expect(L.scoreY).toBeLessThan(L.livesY);
+      expect(L.livesY + L.lifeRadius).toBeLessThan(L.feedbackY);
+      expect(L.feedbackY).toBeLessThan(L.indicatorY - L.indicatorSize);
+      expect(L.indicatorY).toBeLessThan(ringTop);
+      expect(L.buttonY + L.buttonHeight / 2).toBeLessThan(h);
+      expect(L.buttonWidth).toBeLessThan(w);
+    }
+  });
 });

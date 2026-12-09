@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import './style.css';
 import { BACKGROUND_CSS } from './core/palette';
 import { computeCanvasSize } from './core/viewport';
-import { SmokeTestScene } from './scenes/SmokeTestScene';
+import { GameScene } from './scenes/GameScene';
 
 const parent = document.getElementById('game');
 if (!parent) throw new Error('#game container missing');
@@ -33,7 +33,7 @@ const game = new Phaser.Game({
   input: {
     activePointers: 2,
   },
-  scene: [SmokeTestScene],
+  scene: [GameScene],
 });
 
 let pending = 0;

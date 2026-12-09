@@ -1,7 +1,7 @@
 {
   "name": "color-pulse",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "COLOR PULSE — portrait single-tap neon arcade prototype (Phaser 3 + TypeScript + Vite)",
   "type": "module",
   "engines": {
