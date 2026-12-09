@@ -20,15 +20,52 @@ src/
   main.ts               Boot: Phaser.Game, DPR sizing, resize & iOS gesture guards
   style.css             Locked full-screen shell, safe-area insets
   core/                 PURE logic — no Phaser/DOM imports, unit-tested
-    ring.ts             Sector geometry & angle lookup
+    config.ts           GameConfig type, DEFAULT_CONFIG, validateConfig, resolveConfig
+    shot.ts             evaluateShot(): PERFECT / HIT / MISS from a captured angle
+    session.ts          GameSession: phases, score, lives, combo, speed, lock, clock
+    ring.ts             Sector geometry & angle helpers
     layout.ts           Portrait layout from screen size
     viewport.ts         Backing-store size for crisp high-DPI rendering
-    palette.ts          Neon colours
+    palette.ts          Neon colours (mint, pink, yellow, violet)
     version.ts          APP_VERSION (injected from package.json)
   scenes/
-    SmokeTestScene.ts   CP-001 smoke test (rendering + input only)
+    GameScene.ts        READY / PLAYING / GAME OVER rendering, input routing, FX
 tests/                  Vitest specs for src/core
 ```
+
+### Gameplay core
+
+- `GameSession` owns all rules. It is constructed with a `GameConfig` and an
+  injectable `rng: () => number` (deterministic tests), and is driven only by
+  explicit timestamps: `start(t)`, `shoot(t)`, `restart(t)`, `advanceTo(t)`,
+  `resync(t)`. It never reads a clock itself.
+- `shoot(t)` first captures `angleAt(t)` and the current target, then
+  evaluates with `evaluateShot()`, then updates state. It returns either a
+  `ShotResult` (everything the renderer needs, including the captured angle)
+  or `{ accepted: false, reason: 'locked' | 'not-playing' }`.
+- **Exact input moment:** the scene passes the DOM event's `timeStamp`
+  (same clock as `performance.now()`), falling back to `performance.now()`
+  if the timestamp is missing or implausible. `angleAt(t)` extrapolates
+  forward from the last frame (≤ `maxStepMs`) or rewinds (≤
+  `maxInputRewindMs`), so a tap between frames is judged at its own time.
+- **Backgrounding:** `advanceTo` clamps each step to `maxStepMs` (100 ms), and
+  the scene calls `resync(now)` on Phaser's `VISIBLE` event, so resuming
+  never jumps the ring.
+- **Config:** `DEFAULT_CONFIG` holds every balance number. `resolveConfig(overrides)`
+  merges a partial object (e.g. a future remote JSON) and validates it. No
+  network code exists yet.
+
+### Rendering (GameScene)
+
+- One `pointerdown` router dispatches by phase: READY → `start`, PLAYING →
+  `shoot`, GAME OVER → PLAY AGAIN hit-test (after a short guard).
+- Ring rotation is set from `session.snapshot().ringAngleDeg` every frame.
+- FX objects live in `fxLayer` (screen space) or `ringFx` (rotates with the
+  ring — used for impact markers). Restart calls `clearTransientFx()`:
+  kills all tweens and timers, destroys FX objects and particles, resets
+  camera effects.
+- Debug hook: with `?debug` in the URL, `window.__colorPulse.snapshot()`
+  exposes read-only session state for automated smoke tests.
 
 ### Architectural rule: logic ≠ rendering
 

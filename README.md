@@ -3,9 +3,10 @@
 AI-assisted mobile arcade game prototype — portrait, single-tap, neon minimalist.
 Built with **Phaser 3 + TypeScript + Vite**.
 
-Current milestone: **CP-001 — Technical foundation** (`v0.0.1`): a smoke-test
-scene with a rotating four-colour ring, glowing ball, and tap feedback.
-Gameplay is not implemented yet — see [`docs/GDD.md`](docs/GDD.md).
+Current milestone: **CP-002 — First playable** (`v0.1.0`): tap when the ring
+sector matching the ball's colour reaches the top. PERFECT / HIT / MISS, score,
+combo, three lives, speed ramp, Game Over and instant restart.
+Rules: [`docs/GDD.md`](docs/GDD.md).
 
 - Live build (after merge to `main` and Pages enabled): https://gorniachok24.github.io/color-pulse/
 - Architecture & deployment: [`docs/TECH.md`](docs/TECH.md)
@@ -56,5 +57,5 @@ relative (`base: './'`), so the repository subpath works without extra configura
 ## Open on iPhone
 
 1. Open Safari and go to `https://gorniachok24.github.io/color-pulse/`.
-2. Hold the phone in portrait. Tap anywhere — the ball pulses, changes colour and the counter increments.
+2. Hold the phone in portrait. Tap to start, then tap when the sector matching the ball's colour is under the ▲.
 3. Optional full-screen: Share → **Add to Home Screen**, then launch from the icon.
