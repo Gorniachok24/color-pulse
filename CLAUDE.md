@@ -42,4 +42,5 @@ npm run dev              # dev server (LAN-accessible via --host)
 npm run check            # typecheck + test + build
 npm run validate:config  # validate public/config/*.json
 npm run preview          # serve production build
+npm run simulate         # opt-in synthetic playtests (docs/SIMULATION.md)
 ```

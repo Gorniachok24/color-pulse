@@ -34,22 +34,19 @@ lock, Game Over, restart. **70 unit tests** (verified at `d6a9488`). Playtest: [
 - **CP-004A · PR #6** — stronger life-loss feedback via `FEEDBACK.lifeLoss` tuning.
   139 unit tests (verified at `6553102` = tag `v0.3.0`). Playtest: [PT-005](PLAYTESTS.md#pt-005--cp-004a).
 
+### CP-DOC-001 — Project knowledge checkpoint · PR #7 · accepted
+Documentation-only consolidation and context transfer (no release tag).
+
 ## Current
 
-### CP-DOC-001 — Project knowledge checkpoint · in review
-Documentation-only consolidation and context-transfer preparation. Not accepted until
-Product Owner and ChatGPT review.
+### M5 — Automated playtesting · CP-005 · v0.4.0 (candidate) · in review
+Deterministic simulator on `src/core` (seeded streams, virtual clock, four player models,
+9,000-session profile comparison, metrics, replay) and a timeboxed smoke-flakiness
+investigation — [SIMULATION.md](SIMULATION.md). Not accepted until ChatGPT review and
+Product Owner acceptance.
+Limit: synthetic simulation does **not** validate fun, retention or commercial demand.
 
 ## Next
-
-### M5 — Automated playtesting · v0.4.0 · not started
-Proposed scope (detailed specification to be approved separately):
-- Deterministic simulation on the existing pure logic (`src/core`), seeded randomness.
-- Synthetic player skill models; reproducible balance comparisons across profiles.
-- Metrics: session duration, score, accuracy, combo, difficulty progression.
-- Investigate intermittent browser smoke-test timing failures.
-
-Limit: synthetic simulation does **not** validate fun, retention or commercial demand.
 
 ### M6 — Prototype release · v1.0.0 · not started
 Final verification, documentation, release and retrospective. No new product features

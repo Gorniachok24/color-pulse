@@ -1,6 +1,6 @@
 # Project status
 
-> **Read this first.** Last updated by CP-DOC-001 (documentation checkpoint).
+> **Read this first.** Last updated by CP-005 (automated playtesting, in review).
 > Update after every accepted milestone (see [METHODOLOGY.md § Maintenance](METHODOLOGY.md#documentation-maintenance-protocol)).
 
 | | |
@@ -8,9 +8,9 @@
 | Repository | https://github.com/Gorniachok24/color-pulse |
 | Production | https://gorniachok24.github.io/color-pulse/ (GitHub Pages, deployed from `main`) |
 | Accepted release | **v0.3.0 — Remote Config & Balance**, tag `v0.3.0` → `6553102` (merge of PR #6) |
-| Game version | `0.3.0` (`package.json`, shown bottom-right in game) |
-| Current step | **CP-DOC-001 — Project Knowledge Checkpoint**: in review, *not accepted* |
-| Next milestone | **M5 — Automated Playtesting (v0.4.0)**: not started, spec not yet approved |
+| Game version | `0.4.0` candidate on the CP-005 branch (`package.json`, shown bottom-right in game); `main` = `0.3.0` until merge |
+| Current step | **CP-005 — Automated Playtesting (M5, v0.4.0)**: in review, *not accepted* |
+| Next milestone | **M6 — Prototype Release (v1.0.0)**: not started |
 | Additional infrastructure spend | $0 reported ([COST_LOG.md](COST_LOG.md)) |
 
 ## What exists (verified in repository at `6553102`)
@@ -25,6 +25,8 @@
   strict validation and bundled-Classic fallback — [CONFIG.md](CONFIG.md).
 - `?debug` diagnostics (config + audio) — [TECH.md](TECH.md).
 - 139 unit tests (Vitest); CI on PRs; Pages deploy on `main` — [TECH.md](TECH.md#build--deployment).
+- CP-005 (in review): deterministic synthetic playtesting `npm run simulate`, 162 unit tests —
+  [SIMULATION.md](SIMULATION.md).
 
 ## Milestones
 
@@ -35,8 +37,8 @@
 | M2 First playable | CP-002 | #2 | v0.1.0 | accepted |
 | M3 Game feel & juice | CP-003, CP-003A | #3, #4 | v0.2.0 | accepted |
 | M4 Remote config & balance | CP-004, CP-004A | #5, #6 | v0.3.0 | accepted |
-| Checkpoint | CP-DOC-001 | (this PR) | none | in review |
-| M5 Automated playtesting | TBD | — | v0.4.0 (planned) | not started |
+| Checkpoint | CP-DOC-001 | #7 | none | accepted |
+| M5 Automated playtesting | CP-005 | (open PR) | v0.4.0 (candidate) | in review |
 | M6 Prototype release | TBD | — | v1.0.0 (planned) | not started |
 
 Details: [ROADMAP.md](ROADMAP.md). Playtests: [PLAYTESTS.md](PLAYTESTS.md). Decisions: [DECISIONS.md](DECISIONS.md).
@@ -47,9 +49,10 @@ Verified facts unless marked *suspected*.
 
 1. **Flaky browser smoke test.** CP-004A: the CP-003 smoke suite passed 3 of 5 runs; the two
    failures shifted intended HIT/PERFECT outcomes. *Suspected* cause: headless input timing
-   (CDP tap latency vs. a 10° PERFECT window at 80 °/s ≈ 125 ms). Not proven. Unit tests passed
-   and scoring code was unchanged. Planned investigation: M5. The smoke scripts are local
-   (not in the repository) — see [TECH.md § Testing](TECH.md#testing).
+   Unit tests passed and scoring code was unchanged. CP-005 investigation (10 min, incomplete):
+   CDP latency ≈ 1–3 ms ruled out as the main cause; failures reproduce only at low frame rate
+   (DPR 3: 6/10 twice; DPR 1: 10/10). Root cause *not proven* — see
+   [SIMULATION.md § Browser smoke](SIMULATION.md#browser-smoke-investigation-cp-004a-flakiness).
 2. **Real-device testing** is limited to one Product Owner iPhone (Safari). No Android, iPad or
    other-browser playtests.
 3. **iOS audio** confirmed audible (PT-003), but interruption recovery, silent-switch behaviour
@@ -62,5 +65,6 @@ Verified facts unless marked *suspected*.
    CDN cache propagation delay (up to ~10 min) is possible.
 7. Accepted trade-off: the 2.4× heart swell briefly overlaps the neighbouring heart and score
    digits ([PT-005](PLAYTESTS.md#pt-005--cp-004a)).
-8. No reliable historical AI token accounting or elapsed-time measurement ([COST_LOG.md](COST_LOG.md)).
-9. Design open questions: [GDD.md § 5](GDD.md#5-open-questions-for-design).
+8. Synthetic player models (CP-005) are uncalibrated; simulation results are not human evidence.
+9. No reliable historical AI token accounting or elapsed-time measurement ([COST_LOG.md](COST_LOG.md)).
+10. Design open questions: [GDD.md § 5](GDD.md#5-open-questions-for-design).

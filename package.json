@@ -1,7 +1,7 @@
 {
   "name": "color-pulse",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "COLOR PULSE — portrait single-tap neon arcade prototype (Phaser 3 + TypeScript + Vite)",
   "type": "module",
   "engines": {
@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run test && npm run build",
-    "validate:config": "vitest run tests/configFiles.test.ts"
+    "validate:config": "vitest run tests/configFiles.test.ts",
+    "simulate": "node scripts/simulate.mjs"
   },
   "dependencies": {
     "phaser": "3.90.0"

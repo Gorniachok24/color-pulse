@@ -56,6 +56,7 @@ The original prototype target was ~8 hours; actual elapsed time was not reliably
 25. **Event-Driven Documentation** — update the relevant documents after decisions, code changes, configuration changes, playtests and accepted milestones; no arbitrary calendar-based rewriting.
 26. **Documentation as Definition of Done** — a task is complete only when its relevant documentation and decision records are current. Unrelated documents need not be updated.
 27. **Minimum Sufficient Documentation** — capture enough context to reconstruct the project and its rationale; concise documents and links instead of duplication.
+28. **Communication Efficiency** — minimum sufficient response length; do not repeat information already in project documentation; Product Owner explanations generally ≤ 300 words; do not duplicate a specification across separate architecture, risk and acceptance sections; store detailed technical information in GitHub; reports prioritize results, deviations, risks and next action.
 
 ## Proposed framework A — Prototype Complexity Score (PCS)
 Experimental internal heuristic, **not** an industry metric, **uncalibrated**.

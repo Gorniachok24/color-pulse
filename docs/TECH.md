@@ -41,7 +41,9 @@ src/
     FeedbackFx.ts       Phaser VFX: pooled emitters, sector pulses, vignette, waves, floating text
   scenes/
     GameScene.ts        READY / PLAYING / GAME OVER rendering, input routing, idle/tap tweens
-tests/                  Vitest specs for src/core, src/feedback, src/audio
+  simulation/           PURE synthetic playtesting (CP-005), never bundled — docs/SIMULATION.md
+scripts/simulate.mjs    `npm run simulate`: loads src/simulation via Vite's module runner
+tests/                  Vitest specs for src/core, src/feedback, src/audio, src/simulation
 ```
 
 ### Gameplay core
@@ -196,14 +198,17 @@ arguments.
 - **Unit tests (in repo, CI):** Vitest, `tests/*.test.ts` — 139 tests at v0.3.0 covering
   rules, geometry, session, layout, feedback config, audio lifecycle, balance validation and
   config loading. Config files are validated by `tests/configFiles.test.ts`.
+  CP-005 adds `tests/simulation.test.ts` (162 tests in total).
+- **Synthetic playtests (opt-in, not in CI):** `npm run simulate` — deterministic simulator on
+  `GameSession`; outputs to git-ignored `sim-results/` ([SIMULATION.md](SIMULATION.md)).
 - **Browser smoke tests (not in repo):** each milestone was additionally checked with
   ad-hoc Playwright scripts in the agent's scratch space (headless Chromium, iPhone 13 / SE
   emulation, build served under `/color-pulse/`), driven through the `?debug` hook
   `window.__colorPulse`. They are not versioned and not run in CI.
   Known issue: timing-sensitive checks (aiming a tap at a sector) are flaky in headless mode —
-  CP-004A: 3 of 5 runs passed; *suspected* tap latency, not proven
-  ([PROJECT_STATUS.md](PROJECT_STATUS.md#open-issues-and-limitations)). M5 plans deterministic
-  simulation on `src/core` instead.
+  CP-004A: 3 of 5 runs passed. CP-005 measured CDP latency ≈ 1–3 ms (not the main cause);
+  failures appear at DPR 3 / low frame rate only; root cause not proven
+  ([SIMULATION.md](SIMULATION.md#browser-smoke-investigation-cp-004a-flakiness)).
 - Headless Chromium renders slower at DPR 3 (~20 fps); Phaser caps frame delta, so effect
   timings look stretched there. Measure effect timing at DPR 1.
 - Real-device behaviour (feel, audio, performance) is verified only by Product Owner
