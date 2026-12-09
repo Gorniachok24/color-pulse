@@ -245,7 +245,7 @@ export class FeedbackFx {
   loseLife(x: number, y: number, width: number): void {
     const l = this.cfg.lifeLoss;
     const ghost = this.scene.add.graphics({ x, y });
-    drawHeart(ghost, width * 1.35, HEART_RED, 0.3);
+    drawHeart(ghost, width * 1.35, HEART_RED, l.glowAlpha);
     drawHeart(ghost, width, HEART_RED, 1);
     const flash = this.scene.add.graphics({ x, y }).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
     drawHeart(flash, width, 0xffffff, 0.85);
