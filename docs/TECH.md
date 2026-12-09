@@ -185,13 +185,33 @@ arguments.
   are relative, so the same build works at `/` and at the Pages subpath
   `/color-pulse/` (verified by serving `dist/` under `/color-pulse/`).
 - `.github/workflows/ci.yml`: on every PR and push to `main` →
-  `npm ci`, typecheck, test, build.
+  `npm ci`, `validate:config`, typecheck, test, build.
 - `.github/workflows/deploy-pages.yml`: on push to `main` (or manual run) →
   same checks, then `upload-pages-artifact` + `deploy-pages`.
 - One-time repository setting: **Settings → Pages → Source: GitHub Actions**.
 - Live URL: `https://gorniachok24.github.io/color-pulse/`.
 
+## Testing
+
+- **Unit tests (in repo, CI):** Vitest, `tests/*.test.ts` — 139 tests at v0.3.0 covering
+  rules, geometry, session, layout, feedback config, audio lifecycle, balance validation and
+  config loading. Config files are validated by `tests/configFiles.test.ts`.
+- **Browser smoke tests (not in repo):** each milestone was additionally checked with
+  ad-hoc Playwright scripts in the agent's scratch space (headless Chromium, iPhone 13 / SE
+  emulation, build served under `/color-pulse/`), driven through the `?debug` hook
+  `window.__colorPulse`. They are not versioned and not run in CI.
+  Known issue: timing-sensitive checks (aiming a tap at a sector) are flaky in headless mode —
+  CP-004A: 3 of 5 runs passed; *suspected* tap latency, not proven
+  ([PROJECT_STATUS.md](PROJECT_STATUS.md#open-issues-and-limitations)). M5 plans deterministic
+  simulation on `src/core` instead.
+- Headless Chromium renders slower at DPR 3 (~20 fps); Phaser caps frame delta, so effect
+  timings look stretched there. Measure effect timing at DPR 1.
+- Real-device behaviour (feel, audio, performance) is verified only by Product Owner
+  playtests ([PLAYTESTS.md](PLAYTESTS.md)).
+
 ## Versioning
 
 `package.json` `version` is the single source of truth; Vite injects it as
-`__APP_VERSION__`, shown in the bottom-right corner.
+`__APP_VERSION__`, shown in the bottom-right corner. Release tags (`v0.0.1`, `v0.1.0`,
+`v0.2.0`, `v0.3.0`) are created by the Product Owner after acceptance; history in
+[ROADMAP.md](ROADMAP.md).
