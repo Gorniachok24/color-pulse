@@ -1,8 +1,8 @@
 # COLOR PULSE — Game Design Document
 
-> Owner: Principal Game Designer.
-> Status: **v0.1.0 — first playable (CP-002)**. Core loop implemented as
-> specified in §3. Remote balance config, audio and art polish are future work.
+> Owner: Principal Game Designer. Status: **v0.3.0 accepted** (M1–M4). Implemented rules: §3;
+> game feel: §3a; balance profiles: §3b. Project state: [PROJECT_STATUS.md](PROJECT_STATUS.md);
+> design decisions and their evidence: [DECISIONS.md](DECISIONS.md); playtests: [PLAYTESTS.md](PLAYTESTS.md).
 
 ## 1. Product vision
 
@@ -12,7 +12,17 @@ The player observes a rotating ring made of four coloured sectors and taps
 when the sector matching the central ball's colour aligns with a **fixed
 upward shooting direction**.
 
-## 2. Future gameplay specification
+**Core loop:** observe the rotating coloured ring → identify the target colour → time a tap →
+immediate feedback → score and difficulty rise, or a life is lost → continue until Game Over →
+replay.
+
+**Visual direction:** Neon Minimalism / Reactive Arcade.
+
+**Design goals:** immediate input response · clear rules · short sessions · escalating tension ·
+satisfying successes · unambiguous negative feedback · strong replay motivation · minimal
+content production.
+
+## 2. Original gameplay specification (CP-001 brief — implemented in §3, §3b)
 
 | Parameter | Value |
 |---|---|
@@ -39,7 +49,7 @@ upward shooting direction**.
 ### Configuration
 
 - Balance values loaded from a **remote JSON** balance configuration
-  (with bundled defaults as fallback).
+  (with bundled defaults as fallback) — implemented in v0.3.0, see §3b.
 
 ### Explicitly out of scope for the prototype
 
@@ -191,6 +201,10 @@ If a profile file is missing or invalid the game plays bundled Classic.
 - Implemented and unit-tested in `src/core/ring.ts` and `src/core/shot.ts`.
 
 ## 5. Open questions for design
+
+Unresolved; none is scheduled. Evidence so far: [PLAYTESTS.md](PLAYTESTS.md).
+
+- Relax feels too slow after ~10 s and Hardcore very tense (PT-004): retune or keep experimental only?
 
 - MISS red is close to the pink sector; consider a different miss hue or shape-only cue.
 

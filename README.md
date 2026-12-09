@@ -3,15 +3,34 @@
 AI-assisted mobile arcade game prototype — portrait, single-tap, neon minimalist.
 Built with **Phaser 3 + TypeScript + Vite**.
 
-Current milestone: **CP-004 — Remote config & balance** (`v0.3.0`): balance
+Accepted release: **v0.3.0 — Remote config & balance** (M4). Balance
 is loaded from editable JSON profiles (`?profile=classic|relax|hardcore`)
 with strict validation and safe fallback — see [`docs/CONFIG.md`](docs/CONFIG.md).
 Earlier: game feel, hearts, procedural audio (v0.2.0), core loop (v0.1.0).
+Next: M5 automated playtesting (not started) — [`docs/ROADMAP.md`](docs/ROADMAP.md).
 Rules: [`docs/GDD.md`](docs/GDD.md).
 
-- Live build (after merge to `main` and Pages enabled): https://gorniachok24.github.io/color-pulse/
-- Architecture & deployment: [`docs/TECH.md`](docs/TECH.md)
-- Project rules: [`CLAUDE.md`](CLAUDE.md)
+- Live build: https://gorniachok24.github.io/color-pulse/ (accepted release **v0.3.0**)
+- Experimental first project of an *AI Game Factory* — see [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
+
+## Project documentation
+
+| Start here | |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Rules for any AI agent (Claude: [`CLAUDE.md`](CLAUDE.md)) |
+| [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) | Current state, open issues |
+| [`docs/HANDOFF.md`](docs/HANDOFF.md) | Continue the project without chat history |
+
+| Reference | |
+|---|---|
+| [`docs/GDD.md`](docs/GDD.md) | Game design, rules, feedback |
+| [`docs/TECH.md`](docs/TECH.md) | Architecture, build, deploy, testing |
+| [`docs/CONFIG.md`](docs/CONFIG.md) | Balance JSON fields and editing workflow |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Milestones M0–M6 |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Decision log |
+| [`docs/PLAYTESTS.md`](docs/PLAYTESTS.md) | Real-device playtests |
+| [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | Production principles and proposed frameworks |
+| [`docs/COST_LOG.md`](docs/COST_LOG.md) | Resource and cost tracking |
 
 ## Requirements
 

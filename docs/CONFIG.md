@@ -107,3 +107,8 @@ name and SHA-256 before and after editing `relax.json`), and editing
 `config/relax.json` inside an already built `dist/` changes the game with no
 build at all (verified in a browser). A separate config-only workflow was
 therefore not needed.
+
+*Not yet verified:* a live edit → deploy → rollback cycle on GitHub Pages, and the actual
+CDN propagation delay ([PROJECT_STATUS.md](PROJECT_STATUS.md#open-issues-and-limitations)).
+Relax and Hardcore are experimental; Classic is the accepted baseline
+([PT-004](PLAYTESTS.md#pt-004--remote-config-v030), D-P6/D-P7 in [DECISIONS.md](DECISIONS.md)).
