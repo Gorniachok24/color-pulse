@@ -39,6 +39,13 @@ describe('computeLayout', () => {
       expect(L.scoreY).toBeLessThan(L.livesY);
       expect(L.livesY + L.lifeRadius).toBeLessThan(L.feedbackY);
       expect(L.feedbackY).toBeLessThan(L.indicatorY - L.indicatorSize);
+      // Floating text band: below the lives, above the indicator, with room to rise.
+      expect(L.feedbackTopY).toBeGreaterThan(L.livesY + L.lifeRadius);
+      expect(L.feedbackY - L.feedbackSize).toBeGreaterThan(L.feedbackTopY);
+      expect(L.feedbackY + L.feedbackSize).toBeLessThan(L.indicatorY - L.indicatorSize);
+      // Sound toggle sits top-right, inside the screen, clear of the centred score.
+      expect(L.soundX + L.soundSize / 2).toBeLessThan(w);
+      expect(L.soundX - L.soundSize / 2).toBeGreaterThan(L.centerX + L.scoreSize * 1.2);
       expect(L.indicatorY).toBeLessThan(ringTop);
       expect(L.buttonY + L.buttonHeight / 2).toBeLessThan(h);
       expect(L.buttonWidth).toBeLessThan(w);

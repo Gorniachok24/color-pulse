@@ -33,6 +33,11 @@ const game = new Phaser.Game({
   input: {
     activePointers: 2,
   },
+  // Phaser's sound system is unused; our Web Audio feedback manages its own
+  // context (created only on a user gesture, as iOS requires).
+  audio: {
+    noAudio: true,
+  },
   scene: [GameScene],
 });
 
