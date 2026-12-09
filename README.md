@@ -3,14 +3,16 @@
 AI-assisted mobile arcade game prototype — portrait, single-tap, neon minimalist.
 Built with **Phaser 3 + TypeScript + Vite**.
 
-Accepted release: **v0.3.0 — Remote config & balance** (M4). Balance
-is loaded from editable JSON profiles (`?profile=classic|relax|hardcore`)
+Accepted release: **v0.4.0 — Automated playtesting** (M5). Prototype release **v1.0.0**
+(M6, CP-006) is in review — [`docs/RETROSPECTIVE.md`](docs/RETROSPECTIVE.md),
+device checklist [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md).
+Balance is loaded from editable JSON profiles (`?profile=classic|relax|hardcore`)
 with strict validation and safe fallback — see [`docs/CONFIG.md`](docs/CONFIG.md).
-Earlier: game feel, hearts, procedural audio (v0.2.0), core loop (v0.1.0).
-M5 automated playtesting: CP-005 — in review, candidate v0.4.0 — [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Earlier: synthetic playtesting (v0.4.0), remote config (v0.3.0), game feel (v0.2.0),
+core loop (v0.1.0) — [`docs/ROADMAP.md`](docs/ROADMAP.md).
 Rules: [`docs/GDD.md`](docs/GDD.md).
 
-- Live build: https://gorniachok24.github.io/color-pulse/ (accepted release **v0.3.0**)
+- Live build: https://gorniachok24.github.io/color-pulse/ (accepted release **v0.4.0**)
 - Experimental first project of an *AI Game Factory* — see [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md).
 
 ## Project documentation

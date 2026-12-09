@@ -6,9 +6,9 @@ Everything needed is in this repository. Previous AI conversations are not requi
 |---|---|
 | Repository | https://github.com/Gorniachok24/color-pulse |
 | Production | https://gorniachok24.github.io/color-pulse/ (`?profile=relax|hardcore`, `&debug` for diagnostics) |
-| Accepted release | v0.3.0 — Remote Config & Balance (tag `v0.3.0` → `6553102`) |
+| Accepted release | v0.4.0 — Automated Playtesting (tag `v0.4.0` → `353901f`) |
 | Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) |
-| Current milestone | M5 — Automated Playtesting: CP-005 — in review, candidate v0.4.0 (accepted release stays v0.3.0 until acceptance) |
+| Current milestone | M6 — Prototype Release: CP-006 — in review, candidate v1.0.0 (accepted release stays v0.4.0 until acceptance) |
 
 ## Team roles
 - **Product Owner (human):** vision and priorities; approves scope, balance and feel; real-device
@@ -26,16 +26,18 @@ Everything needed is in this repository. Previous AI conversations are not requi
 4. [GDD.md](GDD.md) — the game and its rules.
 5. [DECISIONS.md](DECISIONS.md) — what must be preserved and why.
 6. Task-specific: [TECH.md](TECH.md), [CONFIG.md](CONFIG.md), [PLAYTESTS.md](PLAYTESTS.md),
-   [METHODOLOGY.md](METHODOLOGY.md), [COST_LOG.md](COST_LOG.md), [SIMULATION.md](SIMULATION.md).
+   [METHODOLOGY.md](METHODOLOGY.md), [COST_LOG.md](COST_LOG.md), [SIMULATION.md](SIMULATION.md),
+   [RETROSPECTIVE.md](RETROSPECTIVE.md), [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 ## Current state in one paragraph
 A complete single-tap neon arcade prototype runs on GitHub Pages: rotating four-colour ring,
 PERFECT/HIT/MISS judged at the input timestamp, three hearts, speed ramp, Game Over and
 restart, strong procedural VFX and Web Audio, reduced-motion support, and balance loaded from
-validated JSON profiles (Classic default; Relax/Hardcore experimental). All milestones M1–M4
-were accepted after real-iPhone playtests by the Product Owner; the CP-DOC-001 documentation
-checkpoint is accepted. M5 (CP-005, deterministic synthetic playtesting, candidate v0.4.0) is in
-review ([SIMULATION.md](SIMULATION.md)). Open issues: flaky headless
+validated JSON profiles (Classic default; Relax/Hardcore experimental). M1–M4 were accepted
+after real-iPhone playtests by the Product Owner; CP-DOC-001 and M5 (deterministic synthetic
+playtesting, v0.4.0, [SIMULATION.md](SIMULATION.md)) are accepted. M6 (CP-006, final
+verification, candidate v1.0.0) is in review ([RETROSPECTIVE.md](RETROSPECTIVE.md),
+[RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)). Open issues: flaky headless
 smoke timing, single-device testing, unverified iOS audio edge cases, no live test of
 config-only publishing, no commercial validation, no measured AI cost
 ([PROJECT_STATUS.md § Open issues](PROJECT_STATUS.md#open-issues-and-limitations)).
