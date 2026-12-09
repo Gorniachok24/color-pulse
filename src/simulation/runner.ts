@@ -14,6 +14,8 @@ export const DEFAULT_TIME_STEP_MS = 16;
 export const DEFAULT_LIMITS = Object.freeze({ maxDurationMs: 300_000, maxAttempts: 1000 });
 
 export type Termination = 'gameover' | 'time-limit' | 'attempt-limit';
+/** Diagnostic scripts may also simply run out of taps. Never mixed into experiment statistics. */
+export type ScriptedTermination = Termination | 'script-end';
 
 export interface RunOptions {
   readonly timeStepMs?: number;
@@ -156,7 +158,7 @@ class Recorder {
     return r;
   }
 
-  finish(termination: Termination, durationMs: number): SessionResult {
+  finish<T extends ScriptedTermination>(termination: T, durationMs: number): Omit<SessionResult, 'termination'> & { readonly termination: T } {
     const snap = this.session.snapshot();
     return {
       termination,
@@ -255,22 +257,37 @@ export function runSession(
   }
 }
 
+/** Result of a diagnostic script. Not a SessionResult: `aggregate()` does not accept it. */
+export type ScriptedResult = Omit<SessionResult, 'termination'> & { readonly termination: ScriptedTermination };
+
 /**
- * Scripted taps at fixed virtual times (rapid taps, locked inputs, replays).
- * Inputs are submitted exactly as given, including ones the lock rejects.
+ * Diagnostic scripted taps at fixed virtual times (rapid taps, locked inputs).
+ * Inputs are submitted exactly as given, including ones the lock rejects and
+ * ones after Game Over (rejected as not-playing). Honours the same limits as
+ * runSession: no tap after maxDurationMs (→ 'time-limit', duration = limit),
+ * at most maxAttempts submitted (→ 'attempt-limit'). Otherwise ends with
+ * 'gameover' or, when the taps run out, 'script-end'.
  */
 export function runScripted(
   config: GameConfig,
   tapTimesMs: readonly number[],
   gameRng: Rng,
   opts: RunOptions = {},
-): SessionResult {
+): ScriptedResult {
+  const maxDurationMs = opts.maxDurationMs ?? DEFAULT_LIMITS.maxDurationMs;
+  const maxAttempts = opts.maxAttempts ?? DEFAULT_LIMITS.maxAttempts;
   const session = new GameSession(config, gameRng);
   const rec = new Recorder(session, stepFor(config, opts), opts.trace === true);
   let now = 0;
   session.start(now);
   for (const t of tapTimesMs) {
     if (!Number.isFinite(t) || t < now) throw new Error('tap times must be finite and non-decreasing');
+    if (t > maxDurationMs) {
+      if (session.currentPhase === 'gameover') break;
+      rec.advance(now, maxDurationMs);
+      return rec.finish('time-limit', maxDurationMs);
+    }
+    if (rec.attempted >= maxAttempts) return rec.finish('attempt-limit', now);
     if (session.currentPhase === 'gameover') {
       rec.shoot(t, null); // must be rejected: no gameplay input after Game Over
       continue;
@@ -279,5 +296,5 @@ export function runScripted(
     now = t;
     rec.shoot(t, null);
   }
-  return rec.finish(session.currentPhase === 'gameover' ? 'gameover' : 'attempt-limit', now);
+  return rec.finish(session.currentPhase === 'gameover' ? 'gameover' : 'script-end', now);
 }

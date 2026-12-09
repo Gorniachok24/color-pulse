@@ -114,15 +114,28 @@ describe('session runner', () => {
     expect(runScripted(classic, [179.999], never).locked).toBe(1); // start arms the lock
     expect(runScripted(classic, [180], never).accepted).toBe(1);
     const r = runScripted(classic, [500, 550, 679.999, 680], never);
-    expect([r.accepted, r.locked]).toEqual([2, 2]);
-    expect(aggregate([r]).lockedInputRate).toBe(0.5);
+    expect([r.accepted, r.locked, r.attempted]).toEqual([2, 2, 4]);
+  });
+
+  it('scripted runs report their real termination and honour the limits', () => {
+    const end = runScripted(classic, [1000, 2000], never);
+    expect([end.termination, end.durationMs, end.attempted]).toEqual(['script-end', 2000, 2]);
+    const tl = runScripted(classic, [1000, 6000, 7000], never, { maxDurationMs: 5000, trace: true });
+    expect([tl.termination, tl.durationMs, tl.attempted]).toEqual(['time-limit', 5000, 1]);
+    expect(tl.clock?.at(-1)).toBe(5000);
+    const al = runScripted(classic, [500, 550, 1000, 2000], never, { maxAttempts: 2 });
+    expect([al.termination, al.attempted, al.durationMs]).toEqual(['attempt-limit', 2, 550]);
+    expect(runScripted(classic, [], never).termination).toBe('script-end');
   });
 
   it('rejects every input after Game Over', () => {
     // Classic ring 235° → 80°/s: gaps sit under the shooter at 437.5, 1562.5, 2687.5 ms.
     const r = runScripted(classic, [437.5, 1562.5, 2687.5, 3000, 4000], never, { trace: true });
     expect([r.gap, r.miss, r.livesLeft, r.termination]).toEqual([3, 3, 0, 'gameover']);
-    expect([r.accepted, r.rejected]).toEqual([3, 2]);
+    expect([r.accepted, r.rejected, r.durationMs]).toEqual([3, 2, 2687.5]);
+    // Game Over wins over a later time limit; the post-Game-Over tap beyond the limit is not submitted.
+    const g = runScripted(classic, [437.5, 1562.5, 2687.5, 9000], never, { maxDurationMs: 5000 });
+    expect([g.termination, g.attempted]).toEqual(['gameover', 3]);
   });
 });
 

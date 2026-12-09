@@ -70,7 +70,9 @@ Per action (observation happens at the previous shot, or at start):
 6. Advance virtual time and `shoot`.
 
 Models never tap into the input lock (`locked = 0` in all cells); lock boundaries and rapid
-taps are tested with `runScripted`.
+taps are tested with `runScripted` — a diagnostic runner whose results (`ScriptedResult`, extra
+termination `script-end` when the taps run out) are typed apart from `SessionResult` and never
+enter experiment statistics; it honours the same time and attempt limits.
 
 ## Metrics
 

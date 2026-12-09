@@ -8,7 +8,7 @@ Everything needed is in this repository. Previous AI conversations are not requi
 | Production | https://gorniachok24.github.io/color-pulse/ (`?profile=relax|hardcore`, `&debug` for diagnostics) |
 | Accepted release | v0.3.0 — Remote Config & Balance (tag `v0.3.0` → `6553102`) |
 | Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) |
-| Next milestone | M5 — Automated Playtesting (v0.4.0), not started; spec to be approved |
+| Current milestone | M5 — Automated Playtesting: CP-005 — in review, candidate v0.4.0 (accepted release stays v0.3.0 until acceptance) |
 
 ## Team roles
 - **Product Owner (human):** vision and priorities; approves scope, balance and feel; real-device

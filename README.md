@@ -7,7 +7,7 @@ Accepted release: **v0.3.0 — Remote config & balance** (M4). Balance
 is loaded from editable JSON profiles (`?profile=classic|relax|hardcore`)
 with strict validation and safe fallback — see [`docs/CONFIG.md`](docs/CONFIG.md).
 Earlier: game feel, hearts, procedural audio (v0.2.0), core loop (v0.1.0).
-Next: M5 automated playtesting (not started) — [`docs/ROADMAP.md`](docs/ROADMAP.md).
+M5 automated playtesting: CP-005 — in review, candidate v0.4.0 — [`docs/ROADMAP.md`](docs/ROADMAP.md).
 Rules: [`docs/GDD.md`](docs/GDD.md).
 
 - Live build: https://gorniachok24.github.io/color-pulse/ (accepted release **v0.3.0**)
