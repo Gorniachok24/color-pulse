@@ -27,6 +27,7 @@ conversions. Record them only as "usage before/after", never as tokens.
 | CP-004 | M4 | same | N/A | 45 min | Not measured | Not measured | Not measured | $0 | 1 | accepted | |
 | CP-004A | M4 | same | N/A | 10 min | Not measured | Not measured | Not measured | $0 | 1 | accepted, v0.3.0 | |
 | CP-DOC-001 | checkpoint | same | N/A | 30 min | Not measured | Not measured | Not measured | $0 | 2 (final adjustment) | accepted | |
-| CP-005 | M5 | same | N/A | 60 min (incl. 10 min smoke) | ~10 min by container clock (12:00→12:10 UTC); tool time only, not verified as wall-clock effort | Not measured | Not measured | $0 | 1 | in review | full 9,000-session experiment: 2.65 s / 2.54 s runtime |
+| CP-005 | M5 | same | N/A | 60 min (incl. 10 min smoke) | ~10 min by container clock (12:00→12:10 UTC); tool time only, not verified as wall-clock effort | Not measured | Not measured | $0 | 2 (1 review correction) | accepted, v0.4.0 | full 9,000-session experiment: 2.65 s / 2.54 s runtime |
+| CP-006 | M6 | same | N/A | 30 min | Not measured (container clock not a reliable effort measure; ~17 min of it waited on a network-access approval) | Not measured | Not measured | $0 | 1 | in review | live-site check needed a new personal cloud environment allowing gorniachok24.github.io (no cost) |
 
 Add one row per task. Fill "Est. complexity" with a PCS score ([METHODOLOGY.md](METHODOLOGY.md#proposed-framework-a--prototype-complexity-score-pcs)) once the framework is used.

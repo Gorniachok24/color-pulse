@@ -1,16 +1,16 @@
 # Project status
 
-> **Read this first.** Last updated by CP-005 (automated playtesting, in review).
+> **Read this first.** Last updated by CP-006 (final verification & prototype release, in review).
 > Update after every accepted milestone (see [METHODOLOGY.md § Maintenance](METHODOLOGY.md#documentation-maintenance-protocol)).
 
 | | |
 |---|---|
 | Repository | https://github.com/Gorniachok24/color-pulse |
 | Production | https://gorniachok24.github.io/color-pulse/ (GitHub Pages, deployed from `main`) |
-| Accepted release | **v0.3.0 — Remote Config & Balance**, tag `v0.3.0` → `6553102` (merge of PR #6) |
-| Game version | `0.4.0` candidate on the CP-005 branch (`package.json`, shown bottom-right in game); `main` = `0.3.0` until merge |
-| Current step | **CP-005 — Automated Playtesting (M5, v0.4.0)**: in review, *not accepted* |
-| Next milestone | **M6 — Prototype Release (v1.0.0)**: not started |
+| Accepted release | **v0.4.0 — Automated Playtesting**, tag `v0.4.0` → `353901f` (merge of PR #8) |
+| Game version | `1.0.0` candidate on the CP-006 branch (`package.json`, shown bottom-right in game); `main` = `0.4.0` until merge |
+| Current step | **CP-006 — Final Verification & Prototype Release (M6, v1.0.0)**: in review, *not accepted*; PO device check: [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) |
+| Next milestone | none defined — see [RETROSPECTIVE.md](RETROSPECTIVE.md) |
 | Additional infrastructure spend | $0 reported ([COST_LOG.md](COST_LOG.md)) |
 
 ## What exists (verified in repository at `6553102`)
@@ -24,9 +24,11 @@
 - Remote JSON balance profiles `classic` (default), `relax`, `hardcore` (experimental) with
   strict validation and bundled-Classic fallback — [CONFIG.md](CONFIG.md).
 - `?debug` diagnostics (config + audio) — [TECH.md](TECH.md).
-- 139 unit tests (Vitest); CI on PRs; Pages deploy on `main` — [TECH.md](TECH.md#build--deployment).
-- CP-005 (in review): deterministic synthetic playtesting `npm run simulate`, 162 unit tests —
-  [SIMULATION.md](SIMULATION.md).
+- Deterministic synthetic playtesting `npm run simulate` (v0.4.0) — [SIMULATION.md](SIMULATION.md).
+- 163 unit tests (Vitest); CI on PRs; Pages deploy on `main` — [TECH.md](TECH.md#build--deployment).
+- CP-006 final verification (2026-12-09, `353901f`): checks green, baseline report hash unchanged,
+  live-site headless smoke test 30/30 + 8/8 scoring shots, simulator absent from the live bundle.
+- Retrospective: [RETROSPECTIVE.md](RETROSPECTIVE.md).
 
 ## Milestones
 
@@ -38,8 +40,8 @@
 | M3 Game feel & juice | CP-003, CP-003A | #3, #4 | v0.2.0 | accepted |
 | M4 Remote config & balance | CP-004, CP-004A | #5, #6 | v0.3.0 | accepted |
 | Checkpoint | CP-DOC-001 | #7 | none | accepted |
-| M5 Automated playtesting | CP-005 | (open PR) | v0.4.0 (candidate) | in review |
-| M6 Prototype release | TBD | — | v1.0.0 (planned) | not started |
+| M5 Automated playtesting | CP-005 | #8 | v0.4.0 | accepted |
+| M6 Prototype release | CP-006 | (open PR) | v1.0.0 (candidate) | in review |
 
 Details: [ROADMAP.md](ROADMAP.md). Playtests: [PLAYTESTS.md](PLAYTESTS.md). Decisions: [DECISIONS.md](DECISIONS.md).
 

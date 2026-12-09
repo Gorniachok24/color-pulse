@@ -195,7 +195,7 @@ arguments.
 
 ## Testing
 
-- **Unit tests (in repo, CI):** Vitest, `tests/*.test.ts` — 139 tests at v0.3.0 covering
+- **Unit tests (in repo, CI):** Vitest, `tests/*.test.ts` — 163 tests at v0.4.0 (139 at v0.3.0) covering
   rules, geometry, session, layout, feedback config, audio lifecycle, balance validation and
   config loading. Config files are validated by `tests/configFiles.test.ts`.
   CP-005 adds `tests/simulation.test.ts` (162 tests in total).
@@ -218,5 +218,5 @@ arguments.
 
 `package.json` `version` is the single source of truth; Vite injects it as
 `__APP_VERSION__`, shown in the bottom-right corner. Release tags (`v0.0.1`, `v0.1.0`,
-`v0.2.0`, `v0.3.0`) are created by the Product Owner after acceptance; history in
+`v0.2.0`, `v0.3.0`, `v0.4.0`) are created by the Product Owner after acceptance; history in
 [ROADMAP.md](ROADMAP.md).

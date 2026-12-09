@@ -37,17 +37,20 @@ lock, Game Over, restart. **70 unit tests** (verified at `d6a9488`). Playtest: [
 ### CP-DOC-001 — Project knowledge checkpoint · PR #7 · accepted
 Documentation-only consolidation and context transfer (no release tag).
 
-## Current
-
-### M5 — Automated playtesting · CP-005 · v0.4.0 (candidate) · in review
+### M5 — Automated playtesting · CP-005 · PR #8 · v0.4.0 · accepted
 Deterministic simulator on `src/core` (seeded streams, virtual clock, four player models,
 9,000-session profile comparison, metrics, replay) and a timeboxed smoke-flakiness
-investigation — [SIMULATION.md](SIMULATION.md). Not accepted until ChatGPT review and
-Product Owner acceptance.
+investigation — [SIMULATION.md](SIMULATION.md). One review-correction round.
 Limit: synthetic simulation does **not** validate fun, retention or commercial demand.
 
-## Next
+## Current
 
-### M6 — Prototype release · v1.0.0 · not started
-Final verification, documentation, release and retrospective. No new product features
-without approval.
+### M6 — Prototype release · CP-006 · v1.0.0 (candidate) · in review
+Final verification (checks, 9,000-session baseline hash, live-site smoke test of all
+profiles), manual iPhone checklist [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md),
+[RETROSPECTIVE.md](RETROSPECTIVE.md), version 1.0.0. No new features. Not accepted until
+ChatGPT review and Product Owner acceptance on device.
+
+## Next
+Not defined. Options (each needs PO approval): human playtests beyond the PO, Go/No-Go per
+[METHODOLOGY.md](METHODOLOGY.md), Starter Kit extraction — see [RETROSPECTIVE.md](RETROSPECTIVE.md).

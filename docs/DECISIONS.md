@@ -92,7 +92,7 @@ Each record: Context · Decision · Rationale · Evidence · Trade-offs · Statu
 - **Rationale:** reuses the tested rules; no duplicated formulas; zero cost.
 - **Evidence:** 9,000 sessions in ~2.6 s; two runs byte-identical; 0 invariant violations.
 - **Trade-offs:** player models are uncalibrated assumptions; no rendering/device timing.
-- **Status:** in review (CP-005).
+- **Status:** accepted (CP-005, v0.4.0).
 - **Reconsider when:** real human telemetry exists, or models need calibration.
 
 ## Product
