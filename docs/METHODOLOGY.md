@@ -52,6 +52,10 @@ The original prototype target was ~8 hours; actual elapsed time was not reliably
 21. **Context Checkpoint and Handoff** — update state after accepted milestones; any agent can take over ([HANDOFF.md](HANDOFF.md)).
 22. **Agent Independence** — no dependency on one model or chat history.
 23. **Stop Criteria** — stop at acceptance criteria; after three materially different failed approaches, report the blocker.
+24. **Documentation First** — create a minimal documentation structure at project initialization, before implementation.
+25. **Event-Driven Documentation** — update the relevant documents after decisions, code changes, configuration changes, playtests and accepted milestones; no arbitrary calendar-based rewriting.
+26. **Documentation as Definition of Done** — a task is complete only when its relevant documentation and decision records are current. Unrelated documents need not be updated.
+27. **Minimum Sufficient Documentation** — capture enough context to reconstruct the project and its rationale; concise documents and links instead of duplication.
 
 ## Proposed framework A — Prototype Complexity Score (PCS)
 Experimental internal heuristic, **not** an industry metric, **uncalibrated**.
@@ -94,7 +98,15 @@ playable" internally and has not undergone player or commercial validation.**
   content — but still need backend, security, moderation, UI and operations assessment.
 
 ## Documentation maintenance protocol
-After every **accepted** milestone (the implementing agent proposes, reviewers confirm):
+Event-driven (principles 25–27):
+- **During a task:** update only the documents relevant to the actual changes (code → TECH,
+  rules/feel → GDD, balance JSON → CONFIG, new or changed decision → DECISIONS).
+- **After a playtest:** append observations and resulting decisions to PLAYTESTS (and DECISIONS).
+- **At milestone acceptance:** reconcile PROJECT_STATUS, ROADMAP and HANDOFF (checklist below).
+- **Before a new agent takes over:** verify that HANDOFF and PROJECT_STATUS match GitHub
+  (current `main`, latest release tag, open PRs).
+
+Milestone-acceptance checklist (the implementing agent proposes, reviewers confirm):
 1. [PROJECT_STATUS.md](PROJECT_STATUS.md): release, current step, next step, open issues.
 2. [ROADMAP.md](ROADMAP.md): milestone outcome and status.
 3. [DECISIONS.md](DECISIONS.md): new or superseded decisions.
