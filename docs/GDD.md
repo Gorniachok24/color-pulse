@@ -98,7 +98,7 @@ after **1.0 s**. After that the target is random.
 - **READY** — title, "Match the color. Tap to shoot.", PLAY button. Ring is
   static. A tap anywhere starts; the starting tap is **not** a shot (and arms
   the input lock).
-- **PLAYING** — score (top), three life dots, combo (shown from ×2), rotating
+- **PLAYING** — score (top), three hearts (lives), combo (shown from ×2), rotating
   ring, ball in the target colour, shooting lane + ▲ indicator, hint text for
   the first 3 attempts.
 - **GAME OVER** — overlay with final score, best combo, PLAY AGAIN button.
@@ -123,16 +123,25 @@ any effect starts, and no effect delays or pauses the game clock (no hit stop).
 | Any accepted tap | ball squash to 0.90 (40 ms) and recover with overshoot (80 ms) ≈ 120 ms; idle breathing pauses during the squash; projectile 60 ms; impact marker on the ring at the captured angle |
 | HIT | sector radial pulse to 1.12 (attack 60 ms, recovery 160 ms); 24 particles, 2–6 px, 100–260 px/s, 350–650 ms, sector colour; floating "+10" in sector colour; short rising sine tone |
 | PERFECT | pulse to 1.20 (60 / 220 ms); 48 particles, 2–8 px, 150–380 px/s, 450–850 ms, 40 % white/gold accents; expanding light wave; gold-outlined "PERFECT +20"; bright three-note arpeggio |
-| MISS | red peripheral vignette (attack 40 ms, fade 260 ms, centre transparent); camera shake 100 ms, 4 px; red ✕ at the actual impact point; floating "MISS" + "−1 LIFE · WRONG COLOR" or "−1 LIFE · GAP"; lost life dot flashes, grows, then shrinks away; low falling tone. Score is never reduced. |
+| MISS | red peripheral vignette (attack 40 ms, fade 260 ms, centre transparent); camera shake 100 ms, 4 px; red ✕ at the actual impact point; floating "MISS" + "−1 LIFE · WRONG COLOR" or "−1 LIFE · GAP"; **the lost heart breaks** (see Lives HUD); low falling tone. Score is never reduced. |
 | Score | HUD updates on the same input; short scale pulse |
 | Combo | label pulse (unchanged) |
 
 Pulses scale the sector about the ring centre inside a container that rotates
 with the ring, so a sector's angular boundaries never change.
 
+**Lives HUD (CP-003A).** Lives are three procedural neon hearts: saturated
+red with a soft glow while active, dark silhouettes with a thin outline once
+lost. On a miss the lost heart swells to ×1.6 with a white flash (0–80 ms),
+breaks into 28 small red shards at 140 ms, and the shards spread, fall
+slightly and fade out by 650 ms. Remaining hearts never move. The same
+effect plays for the final heart (shards render above the Game Over dim).
+Shards count toward the global 150-particle budget; reduced motion uses
+11 shards and a ×1.21 swell. Values: `FEEDBACK.lifeLoss`.
+
 **Floating text** pops in with a slight overshoot (110 ms), rises fast and
 decelerates, fades from 40 % of its life, total 650 ms. It lives in a fixed
-band between the life dots and the ▲ indicator, so it never covers the
+band between the hearts and the ▲ indicator, so it never covers the
 pointer, lives, score or ball. A new text hurries the previous one out
 (≤ 2 visible).
 
@@ -144,8 +153,10 @@ confetti (36 pieces, aimed away from text and button), 500 ms BEST COMBO,
 result is not called a record (no records are tracked).
 
 **Audio** (Web Audio API, no files): HIT, PERFECT, MISS and Game Over tones.
-The AudioContext is created and unlocked by the PLAY tap (iOS Safari
-requirement), with a retry on later gestures. A speaker toggle in the top-right
+The AudioContext is created by the PLAY tap and started on the touchend of
+that tap (iOS Safari only starts audio on touchend/click), resumed on every
+later gesture if iOS suspended or interrupted it, and uses the iOS "playback"
+audio session while sound is on (CP-003A). A speaker toggle in the top-right
 corner switches sound on/off (remembered in `localStorage`); toggling is never
 a shot. Missing or blocked audio never affects gameplay.
 

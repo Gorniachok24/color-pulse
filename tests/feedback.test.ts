@@ -160,3 +160,50 @@ describe('attackRecovery envelope', () => {
     expect(attackRecovery(5000, 60, 160)).toBe(0);
   });
 });
+
+describe('heart shape', () => {
+  it('is centred, symmetric and has the requested width', async () => {
+    const { heartPoints, HEART_ASPECT } = await import('../src/feedback/heart');
+    const pts = heartPoints(20, 64);
+    const xs = pts.map((p) => p.x);
+    const ys = pts.map((p) => p.y);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(20, 0);
+    expect(Math.max(...xs) + Math.min(...xs)).toBeCloseTo(0, 6);
+    expect(Math.max(...ys) + Math.min(...ys)).toBeCloseTo(0, 0);
+    expect(HEART_ASPECT).toBeGreaterThan(0.8);
+    expect(HEART_ASPECT).toBeLessThan(1.1);
+    // Tip at the bottom (t = π), notch at the top centre (t = 0) below the lobes.
+    const tip = pts[32]!;
+    const notch = pts[0]!;
+    expect(tip.x).toBeCloseTo(0, 6);
+    expect(tip.y).toBeCloseTo(Math.max(...ys), 6);
+    expect(notch.y).toBeGreaterThan(Math.min(...ys));
+  });
+});
+
+describe('life-loss (heart break) config', () => {
+  it('matches the CP-003A spec', () => {
+    const l = FEEDBACK.lifeLoss;
+    expect(l.swellScale).toBeCloseTo(1.6);
+    expect(l.swellMs).toBe(80);
+    expect(l.breakAtMs).toBe(140);
+    expect(l.particles.count).toBe(28);
+    expect(l.breakAtMs + l.particles.lifeMs[1]).toBeLessThanOrEqual(650);
+    expect(l.particles.count).toBeLessThanOrEqual(FEEDBACK.particles.maxActive);
+  });
+
+  it('is softened by reduced motion and validated', () => {
+    const r = resolveFeedback(FEEDBACK, { reducedMotion: true });
+    expect(r.lifeLoss.particles.count).toBeLessThan(FEEDBACK.lifeLoss.particles.count);
+    expect(r.lifeLoss.particles.count).toBeGreaterThan(0);
+    expect(r.lifeLoss.swellScale).toBeLessThan(FEEDBACK.lifeLoss.swellScale);
+    expect(r.lifeLoss.swellScale).toBeGreaterThan(1);
+    expect(() => validateFeedback(r)).not.toThrow();
+    expect(() =>
+      validateFeedback({ ...FEEDBACK, lifeLoss: { ...FEEDBACK.lifeLoss, totalMs: 300 } }),
+    ).toThrow(/outlive/);
+    expect(() =>
+      validateFeedback({ ...FEEDBACK, lifeLoss: { ...FEEDBACK.lifeLoss, swellMs: 200 } }),
+    ).toThrow(/swellMs/);
+  });
+});

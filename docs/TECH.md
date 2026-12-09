@@ -98,10 +98,43 @@ tests/                  Vitest specs for src/core, src/feedback, src/audio
 - Vignette: one canvas-texture radial gradient image; each miss tweens from
   its current alpha (re-triggering never blinks to zero → no strobe).
 - Shake: `camera.shake()` with intensity derived from logical px × DPR.
-- Audio: `AudioFeedback` creates its context lazily inside the PLAY gesture,
-  plays a near-silent oscillator tone and `resume()`s (iOS unlock), retries on
-  later `touchend`/`click`, and swallows every error (`state` becomes
-  `'unavailable'`). Phaser's own audio is disabled (`audio.noAudio`).
+- Hearts: `src/feedback/heart.ts` (pure, tested) builds the heart polygon;
+  `drawHeart()` in `FeedbackFx` fills it. `FeedbackFx.loseLife()` swells a
+  copy of the HUD heart, then a delayed call (scene clock, removed on restart)
+  swaps it for a burst from a dedicated `heartEmitter` that shares the
+  global particle cap.
+- Phaser's own audio is disabled (`audio.noAudio`).
+
+### Audio on iOS Safari (CP-003A)
+
+Phaser delivers taps on `touchstart` (it listens to touch events, and handles
+them synchronously). On iOS, `touchstart` is **not** a user-activation event;
+only `touchend`, `pointerup`, `click` and `keydown` are. An AudioContext
+created or resumed there stays `suspended`. `AudioFeedback` therefore:
+
+1. `unlock(source)` is called from pointerdown (works on desktop, where
+   mousedown activates) **and** from capture-phase document listeners for
+   `touchend` / `pointerup` / `mouseup` / `click` / `keydown` — on iOS the
+   latter is the call that starts output. It is a no-op once `running`.
+2. Inside the gesture it plays a 1-sample silent `AudioBuffer` and calls
+   `resume()`; results (ok / NotAllowedError …) are recorded.
+3. `navigator.audioSession.type = 'playback'` (Safari 16.4+) while sound is
+   on, so effects use the media channel rather than the ringer-muted ambient
+   channel; `'ambient'` while sound is off so other apps' audio is not
+   interrupted. Config: `FEEDBACK.audio.sessionType`.
+4. Recovery: on page visible it tries `resume()`; WebKit's `interrupted` /
+   `suspended` states are retried on every gesture; a `closed` context, or one
+   that refuses to resume on 3 consecutive activation gestures, is closed and
+   rebuilt. Refusals on pointerdown are expected and do not count.
+5. `play()` never throws; a skipped sound records why (`sound off`,
+   `no context`, `ctx suspended` …).
+
+**Diagnostics:** with `?debug`, a panel in the bottom-left shows context state,
+sound on/off, audio-session type, unlock attempts (ok / failed), last unlock
+transition, played / attempted sounds, last skip reason, last error and a
+short state log. Tapping the panel plays a test sound (never a shot). The
+same data is available as `window.__colorPulse.audio()`. Without `?debug`
+nothing is created.
 
 ### Architectural rule: logic ≠ rendering
 

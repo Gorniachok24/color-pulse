@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
 import { APP_VERSION } from '../core/version';
 import { computeLayout, type Layout } from '../core/layout';
-import { BACKGROUND, MISS_RED, SECTOR_COLORS, TEXT_MUTED, TEXT_PRIMARY, toCssHex } from '../core/palette';
+import { BACKGROUND, HEART_LOST, HEART_LOST_EDGE, HEART_RED, SECTOR_COLORS, TEXT_MUTED, TEXT_PRIMARY, toCssHex } from '../core/palette';
 import { buildSectors, toScreenRadians } from '../core/ring';
 import { GameSession, type Phase, type ShotResult } from '../core/session';
 import { FEEDBACK, resolveFeedback, type FeedbackConfig } from '../feedback/config';
 import { countUpValue } from '../feedback/math';
-import { FeedbackFx } from '../fx/FeedbackFx';
+import { drawHeart, FeedbackFx } from '../fx/FeedbackFx';
 import { AudioFeedback } from '../audio/AudioFeedback';
 import { loadSoundEnabled, saveSoundEnabled } from '../audio/soundPreference';
 
@@ -14,6 +14,8 @@ const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
 
 /** Number of attempts during which the on-screen hint is shown. */
+/** User-activation events on which iOS lets audio start (see onGestureEnd). */
+const GESTURE_END_EVENTS = ['touchend', 'pointerup', 'mouseup', 'click', 'keydown'] as const;
 const HINT_ATTEMPTS = 3;
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -85,9 +87,23 @@ export class GameScene extends Phaser.Scene {
   private version!: Phaser.GameObjects.Text;
   private mql: MediaQueryList | null = null;
   private readonly onMotionPref = () => this.applyMotionPreference();
-  private readonly onGestureEnd = () => {
-    if (this.audioRequested && this.audio.state !== 'running') this.audio.unlock();
+  /**
+   * iOS only starts audio inside a user-activation event (touchend / pointerup
+   * / click), not in touchstart where Phaser delivers taps. Capture-phase
+   * listeners on the document make sure every such event gets a chance.
+   */
+  private readonly onGestureEnd = (e: Event) => {
+    if (!this.audioRequested) return;
+    this.audio.unlock(e.type);
+    if (this.debugTestPending) {
+      this.debugTestPending = false;
+      this.audio.play('perfect');
+    }
   };
+  private readonly debug = new URLSearchParams(window.location.search).has('debug');
+  private debugPanel: Phaser.GameObjects.Text | null = null;
+  private debugTestPending = false;
+  private debugNextRefresh = 0;
 
   constructor() {
     super('Game');
@@ -100,6 +116,8 @@ export class GameScene extends Phaser.Scene {
     this.audio = new AudioFeedback({
       masterGain: FEEDBACK.audio.masterGain,
       sounds: FEEDBACK.audio.sounds,
+      sessionType: FEEDBACK.audio.sessionType,
+      rebuildAfterFailedResumes: FEEDBACK.audio.rebuildAfterFailedResumes,
       enabled: loadSoundEnabled(safeStorage()),
     });
 
@@ -159,26 +177,26 @@ export class GameScene extends Phaser.Scene {
     this.applyLayout(this.scale.width, this.scale.height);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize, this);
     this.game.events.on(Phaser.Core.Events.VISIBLE, this.onVisible, this);
-    // iOS may only fully unlock audio on touchend/click: retry there too.
-    document.addEventListener('touchend', this.onGestureEnd, { passive: true });
-    document.addEventListener('click', this.onGestureEnd);
+    for (const type of GESTURE_END_EVENTS) document.addEventListener(type, this.onGestureEnd, true);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize, this);
       this.game.events.off(Phaser.Core.Events.VISIBLE, this.onVisible, this);
       this.mql?.removeEventListener?.('change', this.onMotionPref);
-      document.removeEventListener('touchend', this.onGestureEnd);
-      document.removeEventListener('click', this.onGestureEnd);
+      for (const type of GESTURE_END_EVENTS) document.removeEventListener(type, this.onGestureEnd, true);
     });
 
     // Single input router. pointerdown (touchstart on iOS), never pointerup.
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
 
     this.exposeDebugHook();
+    this.createDebugPanel();
+    this.layoutDebugPanel();
     this.enterReady();
   }
 
   update(): void {
     this.session.advanceTo(performance.now());
+    if (this.debugPanel && performance.now() >= this.debugNextRefresh) this.refreshDebugPanel();
     const rot = (this.session.snapshot().ringAngleDeg * Math.PI) / 180;
     this.ring.setRotation(rot);
     this.fx.setRotation(rot);
@@ -269,6 +287,14 @@ export class GameScene extends Phaser.Scene {
   // ─────────────────────────────────── input ───────────────────────────────────
 
   private onPointerDown(pointer: Phaser.Input.Pointer): void {
+    // ?debug only: tapping the audio panel plays a test sound, never a shot.
+    if (this.debugPanel && this.debugPanel.getBounds().contains(pointer.x, pointer.y)) {
+      this.audioRequested = true;
+      this.audio.unlock('pointerdown');
+      if (this.audio.isRunning) this.audio.play('perfect');
+      else this.debugTestPending = true; // retried on touchend (iOS activation)
+      return;
+    }
     // Sound toggle works in every phase and is never a shot.
     if (this.hitsSoundToggle(pointer)) {
       this.toggleSound();
@@ -279,7 +305,7 @@ export class GameScene extends Phaser.Scene {
       case 'ready':
         // Tap anywhere starts. The starting tap is never a shot.
         this.audioRequested = true;
-        this.audio.unlock();
+        this.audio.unlock('pointerdown');
         this.session.start(t);
         this.tweens.killTweensOf(this.playButton);
         this.playButton.setScale(1);
@@ -288,14 +314,14 @@ export class GameScene extends Phaser.Scene {
       case 'playing': {
         const r = this.session.shoot(t);
         if (r.accepted) {
-          if (this.audio.state !== 'running') this.audio.unlock();
+          this.audio.unlock('pointerdown'); // no-op while running
           this.onShot(r);
         }
         break;
       }
       case 'gameover':
         if (performance.now() >= this.restartAllowedAt && this.hitsButton(this.againButton, pointer)) {
-          this.audio.unlock();
+          this.audio.unlock('pointerdown');
           this.restart(t);
         }
         break;
@@ -312,13 +338,19 @@ export class GameScene extends Phaser.Scene {
     const on = !this.audio.isEnabled;
     this.audio.setEnabled(on);
     saveSoundEnabled(safeStorage(), on);
-    if (on) this.audio.unlock();
+    if (on) {
+      this.audioRequested = true;
+      this.audio.unlock('pointerdown');
+    }
     this.drawSoundIcon();
   }
 
   private onVisible(): void {
     // Re-anchor the ring clock so resuming never jumps the ring.
     this.session.resync(performance.now());
+    // iOS suspends/interrupts audio in the background; try to resume now and
+    // again on the next gesture (onGestureEnd) if the system refuses.
+    this.audio.onVisible();
   }
 
   private applyMotionPreference(): void {
@@ -356,8 +388,8 @@ export class GameScene extends Phaser.Scene {
     this.fx.shot(r, this.session.snapshot().ringAngleDeg);
 
     if (r.outcome === 'miss') {
-      const dot = this.lives[r.lives];
-      if (dot) this.fx.loseLife(dot.x, dot.y, L.lifeRadius);
+      const heart = this.lives[r.lives];
+      if (heart) this.fx.loseLife(heart.x, heart.y, this.heartWidth);
     }
     if (r.gameOver) this.time.delayedCall(this.fb.gameOver.delayMs, () => this.enterGameOver());
   }
@@ -465,17 +497,25 @@ export class GameScene extends Phaser.Scene {
     this.hint.setVisible(s.phase === 'playing' && s.attempts < HINT_ATTEMPTS);
   }
 
+  /** Heart width in the lives HUD. */
+  private get heartWidth(): number {
+    return this.L.lifeRadius * 2.6;
+  }
+
   private drawLives(livesLeft: number): void {
     const L = this.L;
     const n = this.lives.length;
+    const w = this.heartWidth;
     this.lives.forEach((g, i) => {
       g.clear();
       g.setPosition(L.centerX + (i - (n - 1) / 2) * L.lifeSpacing, L.livesY);
       if (i < livesLeft) {
-        g.fillStyle(MISS_RED, 0.25).fillCircle(0, 0, L.lifeRadius * 1.5);
-        g.fillStyle(MISS_RED, 1).fillCircle(0, 0, L.lifeRadius);
+        drawHeart(g, w * 1.35, HEART_RED, 0.22); // soft neon glow
+        drawHeart(g, w, HEART_RED, 1);
+        // Small highlight on the left lobe for depth.
+        g.fillStyle(0xffffff, 0.35).fillCircle(-w * 0.2, -w * 0.16, w * 0.08);
       } else {
-        g.lineStyle(L.unit * 0.4, 0x4a5384, 1).strokeCircle(0, 0, L.lifeRadius);
+        drawHeart(g, w, HEART_LOST, 1, { color: HEART_LOST_EDGE, width: Math.max(1, L.unit * 0.35) });
       }
     });
   }
@@ -638,6 +678,7 @@ export class GameScene extends Phaser.Scene {
     this.layoutButton(this.againButton, L.overlayButtonY);
 
     this.version.setPosition(width - L.margin, height - L.margin).setFontSize(L.versionSize);
+    this.layoutDebugPanel();
   }
 
   /** Read-only state for automated smoke tests; enabled only with ?debug in the URL. */
@@ -653,6 +694,50 @@ export class GameScene extends Phaser.Scene {
         restartAllowed: performance.now() >= this.restartAllowedAt,
         audio: { state: this.audio.state, enabled: this.audio.isEnabled, played: this.audio.played },
       }),
+      audio: () => this.audio.diagnostics,
+      debugPanel: () => (this.debugPanel ? this.debugPanel.getBounds() : null),
     };
+  }
+
+  /** ?debug only: on-screen audio diagnostics, readable on the iPhone itself. */
+  private createDebugPanel(): void {
+    if (!this.debug) return;
+    this.debugPanel = this.add
+      .text(0, 0, '', {
+        fontFamily: 'ui-monospace, Menlo, monospace',
+        color: '#c8ffe9',
+        backgroundColor: 'rgba(5,8,24,0.82)',
+      })
+      .setOrigin(0, 1)
+      .setDepth(30);
+  }
+
+  private layoutDebugPanel(): void {
+    if (!this.debugPanel) return;
+    const L = this.L;
+    const pad = Math.round(L.unit * 1.2);
+    this.debugPanel
+      .setFontSize(Math.max(9, Math.round(L.unit * 2.5)))
+      .setPadding(pad, pad, pad, pad)
+      .setWordWrapWidth(L.width * 0.62, true)
+      .setPosition(L.margin, L.height - L.margin);
+    this.refreshDebugPanel();
+  }
+
+  private refreshDebugPanel(): void {
+    if (!this.debugPanel) return;
+    this.debugNextRefresh = performance.now() + 250;
+    const d = this.audio.diagnostics;
+    this.debugPanel.setText(
+      [
+        `AUDIO ${d.state} · sound ${d.enabled ? 'ON' : 'OFF'} · session ${d.session}`,
+        `unlock ${d.unlockAttempts} (ok ${d.resumeOk} / fail ${d.resumeFailed}) · ctx #${d.contextsCreated}`,
+        `last: ${d.lastUnlock}`,
+        `play ${d.played}/${d.playAttempts} · skip ${d.lastSkip}`,
+        `err ${d.lastError}`,
+        ...d.log.slice(-3),
+        '[ tap here: test sound ]',
+      ].join('\n'),
+    );
   }
 }

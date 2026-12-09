@@ -7,6 +7,10 @@ export const TEXT_MUTED = '#7c86b8';
 
 /** Feedback colours. */
 export const MISS_RED = 0xff3b3b;
+/** Lives HUD: saturated heart red and the dark "lost heart" silhouette. */
+export const HEART_RED = 0xff2346;
+export const HEART_LOST = 0x1b2042;
+export const HEART_LOST_EDGE = 0x3a4270;
 export const PERFECT_WHITE = 0xffffff;
 
 export interface TargetColor {

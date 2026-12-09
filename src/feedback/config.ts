@@ -64,8 +64,16 @@ export interface FeedbackConfig {
     readonly vignetteFadeMs: number;
     readonly shakeMs: number;
     readonly shakePx: number;
-    readonly lifeFlashMs: number;
-    readonly lifeShrinkMs: number;
+  };
+  /** Lost heart: swells, bursts into particles, fades (all measured from the miss). */
+  readonly lifeLoss: {
+    readonly swellScale: number;
+    readonly swellMs: number;
+    /** Moment the heart is replaced by particles. */
+    readonly breakAtMs: number;
+    /** Every heart particle is gone by this time. */
+    readonly totalMs: number;
+    readonly particles: ParticleBurst;
   };
   readonly floatingText: {
     readonly durationMs: number;
@@ -98,6 +106,8 @@ export interface FeedbackConfig {
   readonly particles: { readonly maxActive: number };
   readonly audio: {
     readonly masterGain: number;
+    readonly sessionType: string | null;
+    readonly rebuildAfterFailedResumes: number;
     readonly sounds: Readonly<Record<SoundKind, readonly Tone[]>>;
   };
 }
@@ -124,8 +134,13 @@ export const FEEDBACK: FeedbackConfig = {
     vignetteFadeMs: 260,
     shakeMs: 100,
     shakePx: 4,
-    lifeFlashMs: 70,
-    lifeShrinkMs: 300,
+  },
+  lifeLoss: {
+    swellScale: 1.6,
+    swellMs: 80,
+    breakAtMs: 140,
+    totalMs: 650,
+    particles: { count: 28, sizePx: [2, 5], speedPx: [70, 200], lifeMs: [380, 510] },
   },
   floatingText: {
     durationMs: 650,
@@ -151,7 +166,10 @@ export const FEEDBACK: FeedbackConfig = {
   },
   particles: { maxActive: 150 },
   audio: {
-    masterGain: 0.22,
+    masterGain: 0.4,
+    /** navigator.audioSession.type on iOS 16.4+ ('playback' = not muted by the ringer switch). */
+    sessionType: 'playback',
+    rebuildAfterFailedResumes: 3,
     sounds: {
       hit: [{ at: 0, freq: 880, freqEnd: 1040, duration: 0.11, type: 'sine', gain: 0.8 }],
       perfect: [
@@ -210,6 +228,11 @@ export function resolveFeedback(base: FeedbackConfig, opts: { reducedMotion: boo
       shakePx: base.miss.shakePx * r.shake,
       vignetteAlpha: base.miss.vignetteAlpha * r.flash,
     },
+    lifeLoss: {
+      ...base.lifeLoss,
+      swellScale: 1 + (base.lifeLoss.swellScale - 1) * r.pulseAmplitude,
+      particles: scaleBurst(base.lifeLoss.particles, r.particleCount),
+    },
     gameOver: { ...base.gameOver, confetti: scaleBurst(base.gameOver.confetti, r.particleCount) },
   };
 }
@@ -224,6 +247,7 @@ export function validateFeedback(c: FeedbackConfig): void {
     ['hit', c.hit.particles],
     ['perfect', c.perfect.particles],
     ['confetti', c.gameOver.confetti],
+    ['lifeLoss', c.lifeLoss.particles],
   ] as const) {
     range(`${name}.sizePx`, b.sizePx);
     range(`${name}.speedPx`, b.speedPx);
@@ -235,6 +259,10 @@ export function validateFeedback(c: FeedbackConfig): void {
   if (steps.some((v, i) => i > 0 && v < steps[i - 1]!)) errs.push('gameOver steps out of order');
   const finish = gameOverFinishMs(c);
   if (finish > g.endMs) errs.push(`gameOver finishes at ${finish} ms > endMs`);
+  const ll = c.lifeLoss;
+  if (!(ll.swellMs > 0 && ll.swellMs <= ll.breakAtMs)) errs.push('lifeLoss.swellMs must end by breakAtMs');
+  if (ll.breakAtMs + ll.particles.lifeMs[1] > ll.totalMs) errs.push('lifeLoss particles outlive totalMs');
+  if (ll.swellScale < 1) errs.push('lifeLoss.swellScale');
   if (c.floatingText.fadeStart <= 0 || c.floatingText.fadeStart >= 1) errs.push('floatingText.fadeStart');
   if (errs.length) throw new Error(`Invalid FeedbackConfig: ${errs.join(', ')}`);
 }
