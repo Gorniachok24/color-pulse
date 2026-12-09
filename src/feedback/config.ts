@@ -73,6 +73,8 @@ export interface FeedbackConfig {
     readonly breakAtMs: number;
     /** Every heart particle is gone by this time. */
     readonly totalMs: number;
+    /** Alpha of the soft glow drawn around the breaking heart. */
+    readonly glowAlpha: number;
     readonly particles: ParticleBurst;
   };
   readonly floatingText: {
@@ -136,11 +138,13 @@ export const FEEDBACK: FeedbackConfig = {
     shakePx: 4,
   },
   lifeLoss: {
-    swellScale: 1.6,
+    swellScale: 2.4,
     swellMs: 80,
     breakAtMs: 140,
-    totalMs: 650,
-    particles: { count: 28, sizePx: [2, 5], speedPx: [70, 200], lifeMs: [380, 510] },
+    totalMs: 850,
+    glowAlpha: 0.45,
+    // Spread ≈ speed × life: ~2× the CP-003A distance (was 70–200 px/s × 380–510 ms).
+    particles: { count: 64, sizePx: [2, 5], speedPx: [100, 290], lifeMs: [520, 710] },
   },
   floatingText: {
     durationMs: 650,

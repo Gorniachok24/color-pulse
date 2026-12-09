@@ -132,12 +132,13 @@ with the ring, so a sector's angular boundaries never change.
 
 **Lives HUD (CP-003A).** Lives are three procedural neon hearts: saturated
 red with a soft glow while active, dark silhouettes with a thin outline once
-lost. On a miss the lost heart swells to ×1.6 with a white flash (0–80 ms),
-breaks into 28 small red shards at 140 ms, and the shards spread, fall
-slightly and fade out by 650 ms. Remaining hearts never move. The same
+lost. On a miss the lost heart swells to ×2.4 with a white flash and a
+brighter glow (0–80 ms), breaks into 64 small red shards at 140 ms, and the
+shards spread (~2× the v0.2.0 distance), fall slightly and fade out by
+850 ms (CP-004A). Remaining hearts never move. The same
 effect plays for the final heart (shards render above the Game Over dim).
 Shards count toward the global 150-particle budget; reduced motion uses
-11 shards and a ×1.21 swell. Values: `FEEDBACK.lifeLoss`.
+26 shards and a ×1.49 swell. Values: `FEEDBACK.lifeLoss`.
 
 **Floating text** pops in with a slight overshoot (110 ms), rises fast and
 decelerates, fades from 40 % of its life, total 650 ms. It lives in a fixed

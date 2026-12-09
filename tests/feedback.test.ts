@@ -182,13 +182,15 @@ describe('heart shape', () => {
 });
 
 describe('life-loss (heart break) config', () => {
-  it('matches the CP-003A spec', () => {
+  it('matches the CP-004A spec', () => {
     const l = FEEDBACK.lifeLoss;
-    expect(l.swellScale).toBeCloseTo(1.6);
+    expect(l.swellScale).toBeCloseTo(2.4);
     expect(l.swellMs).toBe(80);
     expect(l.breakAtMs).toBe(140);
-    expect(l.particles.count).toBe(28);
-    expect(l.breakAtMs + l.particles.lifeMs[1]).toBeLessThanOrEqual(650);
+    expect(l.particles.count).toBe(64);
+    expect(l.totalMs).toBe(850);
+    expect(l.glowAlpha).toBeCloseTo(0.45);
+    expect(l.breakAtMs + l.particles.lifeMs[1]).toBeLessThanOrEqual(850);
     expect(l.particles.count).toBeLessThanOrEqual(FEEDBACK.particles.maxActive);
   });
 
