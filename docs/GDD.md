@@ -108,18 +108,50 @@ after **1.0 s**. After that the target is random.
 
 ### Feedback
 
+The v0.1.0 feedback table is replaced by the v0.2.0 game-feel layer below
+(section 3a). Rules above are unchanged by CP-003.
+
+## 3a. Game feel — v0.2.0 (CP-003)
+
+All values live in `src/feedback/config.ts` (`FEEDBACK`). Effects are purely
+presentational: the shot outcome is decided by `GameSession.shoot()` before
+any effect starts, and no effect delays or pauses the game clock (no hit stop).
+
 | Event | Feedback |
 |---|---|
-| Any shot | ball scale pulse, projectile to the ring, impact marker |
-| HIT | particles in target colour, ring flash, floating "+10" |
-| PERFECT | stronger burst (+ white sparks), white ring flash, "PERFECT +20" |
-| MISS | red ✕ marker, red screen flash, light screen shake, "MISS", life-dot burst |
-| Combo | combo label pulse |
-| Game over | 450 ms pause, overlay fade-in, button pop |
+| Idle (PLAYING) | ball "breathes" 1.00 → 1.07 → 1.00, 1400 ms cycle, Sine InOut; glow alpha pulses with it |
+| Any accepted tap | ball squash to 0.90 (40 ms) and recover with overshoot (80 ms) ≈ 120 ms; idle breathing pauses during the squash; projectile 60 ms; impact marker on the ring at the captured angle |
+| HIT | sector radial pulse to 1.12 (attack 60 ms, recovery 160 ms); 24 particles, 2–6 px, 100–260 px/s, 350–650 ms, sector colour; floating "+10" in sector colour; short rising sine tone |
+| PERFECT | pulse to 1.20 (60 / 220 ms); 48 particles, 2–8 px, 150–380 px/s, 450–850 ms, 40 % white/gold accents; expanding light wave; gold-outlined "PERFECT +20"; bright three-note arpeggio |
+| MISS | red peripheral vignette (attack 40 ms, fade 260 ms, centre transparent); camera shake 100 ms, 4 px; red ✕ at the actual impact point; floating "MISS" + "−1 LIFE · WRONG COLOR" or "−1 LIFE · GAP"; lost life dot flashes, grows, then shrinks away; low falling tone. Score is never reduced. |
+| Score | HUD updates on the same input; short scale pulse |
+| Combo | label pulse (unchanged) |
 
-The **impact marker is attached to the ring** at the captured angle, so it
-stays on the sector/gap that was actually hit while the ring keeps rotating.
-Floating text appears between the lives and the ring, never over the ball.
+Pulses scale the sector about the ring centre inside a container that rotates
+with the ring, so a sector's angular boundaries never change.
+
+**Floating text** pops in with a slight overshoot (110 ms), rises fast and
+decelerates, fades from 40 % of its life, total 650 ms. It lives in a fixed
+band between the life dots and the ▲ indicator, so it never covers the
+pointer, lives, score or ball. A new text hurries the previous one out
+(≤ 2 visible).
+
+**Game Over timeline** (starts 450 ms after the final miss so its feedback is
+seen): 0 ms dim, 100 ms GAME OVER, 250 ms final score count-up + moderate
+confetti (36 pieces, aimed away from text and button), 500 ms BEST COMBO,
+700 ms PLAY AGAIN; everything settles by 1100 ms. PLAY AGAIN accepts taps
+150 ms after it appears; earlier taps and taps elsewhere are ignored. The
+result is not called a record (no records are tracked).
+
+**Audio** (Web Audio API, no files): HIT, PERFECT, MISS and Game Over tones.
+The AudioContext is created and unlocked by the PLAY tap (iOS Safari
+requirement), with a retry on later gestures. A speaker toggle in the top-right
+corner switches sound on/off (remembered in `localStorage`); toggling is never
+a shot. Missing or blocked audio never affects gameplay.
+
+**Reduced motion** (`prefers-reduced-motion: reduce`): particles ×0.4, pulse
+and idle amplitude ×0.35 / ×0.3, shake ×0.25, flashes ×0.5, no light wave.
+No effect flashes faster than once per shot (no strobe).
 
 ## 4. Geometry conventions (shared with engineering)
 
@@ -131,6 +163,8 @@ Floating text appears between the lives and the ring, never over the ball.
 - Implemented and unit-tested in `src/core/ring.ts` and `src/core/shot.ts`.
 
 ## 5. Open questions for design
+
+- MISS red is close to the pink sector; consider a different miss hue or shape-only cue.
 
 - Perfect-hit window at high speed: keep 20° or scale with speed?
 - Should the same colour be allowed many times in a row (currently yes, uniform)?

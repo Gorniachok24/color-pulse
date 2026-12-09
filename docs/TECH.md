@@ -28,9 +28,17 @@ src/
     viewport.ts         Backing-store size for crisp high-DPI rendering
     palette.ts          Neon colours (mint, pink, yellow, violet)
     version.ts          APP_VERSION (injected from package.json)
+  feedback/             PURE — no Phaser/DOM, unit-tested
+    config.ts           FeedbackConfig, FEEDBACK values, resolveFeedback (reduced motion), validateFeedback
+    math.ts             allocateParticles (cap), countUpValue, lerpRange, attackRecovery envelope
+  audio/
+    AudioFeedback.ts    Procedural Web Audio tones, lazy/unlockable context, injectable factory
+    soundPreference.ts  Sound on/off persisted in localStorage (fail-safe)
+  fx/
+    FeedbackFx.ts       Phaser VFX: pooled emitters, sector pulses, vignette, waves, floating text
   scenes/
-    GameScene.ts        READY / PLAYING / GAME OVER rendering, input routing, FX
-tests/                  Vitest specs for src/core
+    GameScene.ts        READY / PLAYING / GAME OVER rendering, input routing, idle/tap tweens
+tests/                  Vitest specs for src/core, src/feedback, src/audio
 ```
 
 ### Gameplay core
@@ -61,11 +69,39 @@ tests/                  Vitest specs for src/core
   `shoot`, GAME OVER → PLAY AGAIN hit-test (after a short guard).
 - Ring rotation is set from `session.snapshot().ringAngleDeg` every frame.
 - FX objects live in `fxLayer` (screen space) or `ringFx` (rotates with the
-  ring — used for impact markers). Restart calls `clearTransientFx()`:
-  kills all tweens and timers, destroys FX objects and particles, resets
-  camera effects.
-- Debug hook: with `?debug` in the URL, `window.__colorPulse.snapshot()`
-  exposes read-only session state for automated smoke tests.
+  ring — sector pulses and impact markers). Restart calls `clearSessionFx()`:
+  `tweens.killAll()`, `time.removeAllEvents()`, `FeedbackFx.clear()` (kills
+  particles, releases pooled texts, removes markers/waves, hides vignette,
+  resets camera FX), then restarts the idle tweens.
+- Ball hierarchy `ballRoot > ballPunch > ballBreath > [glow, core]`: the tap
+  squash and the idle breathing scale different containers, so tweens never
+  fight; idle is paused during the squash and resumed after it.
+- Debug hook: with `?debug` in the URL, `window.__colorPulse` exposes
+  `snapshot()` (session state), `config` and `stats()` (live particles,
+  floating texts, FX objects, tween count, pulse scale, reduced motion,
+  audio state) for automated smoke tests.
+
+### Feedback / VFX / audio (v0.2.0)
+
+- `src/feedback/config.ts` holds every effect number (durations, scales,
+  particle counts/ranges, tones). It is pure and validated by tests; the
+  scene and `FeedbackFx` only read it. `resolveFeedback(base, {reducedMotion})`
+  returns a scaled copy when `prefers-reduced-motion: reduce` matches (listened
+  to live via `matchMedia`).
+- Particles: four long-lived `ParticleEmitter`s (hit, perfect, accent,
+  confetti) are created once and fired with `explode()`. Bursts request
+  `allocateParticles(requested, alive, maxActive=150)` so the total never
+  exceeds the cap. Phaser gotcha: `emitter.updateConfig()` only overrides keys
+  present in the original config; we keep the full config and call
+  `setConfig({...current, ...patch})` on layout.
+- Floating texts are a small pool of `Text` objects, reused after fade-out.
+- Vignette: one canvas-texture radial gradient image; each miss tweens from
+  its current alpha (re-triggering never blinks to zero → no strobe).
+- Shake: `camera.shake()` with intensity derived from logical px × DPR.
+- Audio: `AudioFeedback` creates its context lazily inside the PLAY gesture,
+  plays a near-silent oscillator tone and `resume()`s (iOS unlock), retries on
+  later `touchend`/`click`, and swallows every error (`state` becomes
+  `'unavailable'`). Phaser's own audio is disabled (`audio.noAudio`).
 
 ### Architectural rule: logic ≠ rendering
 
