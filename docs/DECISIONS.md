@@ -84,6 +84,17 @@ Each record: Context · Decision · Rationale · Evidence · Trade-offs · Statu
 - **Evidence:** CP-004A was config-only except exposing `glowAlpha`.
 - **Status:** accepted.
 
+### D-T13 Deterministic synthetic playtesting on the pure core (CP-005)
+- **Context:** M5 needs reproducible balance comparisons without new dependencies or services.
+- **Decision:** a pure `src/simulation/` layer drives `GameSession` with seeded streams
+  (mulberry32) and a virtual clock; opt-in `npm run simulate` via Vite's module runner; outputs
+  git-ignored; never bundled, not in CI.
+- **Rationale:** reuses the tested rules; no duplicated formulas; zero cost.
+- **Evidence:** 9,000 sessions in ~2.6 s; two runs byte-identical; 0 invariant violations.
+- **Trade-offs:** player models are uncalibrated assumptions; no rendering/device timing.
+- **Status:** in review (CP-005).
+- **Reconsider when:** real human telemetry exists, or models need calibration.
+
 ## Product
 
 ### D-P1 Single-input timing mechanic

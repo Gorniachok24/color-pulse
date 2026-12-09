@@ -61,6 +61,8 @@ npm run build
 
 or all three: `npm run check`. Preview the production build with `npm run preview`.
 
+Synthetic playtests (opt-in, deterministic): `npm run simulate` — see [docs/SIMULATION.md](docs/SIMULATION.md).
+
 ## Deploy (GitHub Pages)
 
 Deployment is automatic via `.github/workflows/deploy-pages.yml` on every push to `main`.
