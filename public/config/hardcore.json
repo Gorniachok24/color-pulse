@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "configId": "hardcore-v1",
+  "profile": "hardcore",
+  "description": "EXPERIMENTAL: faster ring, fewer lives. Not a validated balance.",
+  "balance": {
+    "startLives": 2,
+    "startSpeedDegPerSec": 120,
+    "speedStepDegPerSec": 10,
+    "maxSpeedDegPerSec": 320,
+    "scoreHit": 10,
+    "scorePerfect": 20,
+    "perfectHalfWindowDeg": 10,
+    "hitHalfWindowDeg": 40,
+    "inputLockMs": 180
+  }
+}

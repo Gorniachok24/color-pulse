@@ -56,3 +56,15 @@ body {
   width: 100% !important;
   height: 100% !important;
 }
+
+/* Shown only while the balance JSON loads for longer than 250 ms. */
+.boot-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7c86b8;
+  font: 700 14px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: 0.2em;
+}

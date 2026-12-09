@@ -8,6 +8,7 @@ import { FEEDBACK, resolveFeedback, type FeedbackConfig } from '../feedback/conf
 import { countUpValue } from '../feedback/math';
 import { drawHeart, FeedbackFx } from '../fx/FeedbackFx';
 import { AudioFeedback } from '../audio/AudioFeedback';
+import type { LoadedBalance } from '../config/loadBalance';
 import { loadSoundEnabled, saveSoundEnabled } from '../audio/soundPreference';
 
 const FONT_FAMILY =
@@ -105,12 +106,13 @@ export class GameScene extends Phaser.Scene {
   private debugTestPending = false;
   private debugNextRefresh = 0;
 
-  constructor() {
+  /** Balance loaded once at boot (immutable; reused by every restart). */
+  constructor(private readonly balance: LoadedBalance) {
     super('Game');
   }
 
   create(): void {
-    this.session = new GameSession();
+    this.session = new GameSession(this.balance.config);
     this.cameras.main.setBackgroundColor(BACKGROUND);
 
     this.audio = new AudioFeedback({
@@ -499,7 +501,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Heart width in the lives HUD. */
   private get heartWidth(): number {
-    return this.L.lifeRadius * 2.6;
+    return this.L.heartWidth;
   }
 
   private drawLives(livesLeft: number): void {
@@ -695,6 +697,7 @@ export class GameScene extends Phaser.Scene {
         audio: { state: this.audio.state, enabled: this.audio.isEnabled, played: this.audio.played },
       }),
       audio: () => this.audio.diagnostics,
+      balance: () => this.balance.diagnostics,
       debugPanel: () => (this.debugPanel ? this.debugPanel.getBounds() : null),
     };
   }
@@ -719,7 +722,7 @@ export class GameScene extends Phaser.Scene {
     this.debugPanel
       .setFontSize(Math.max(9, Math.round(L.unit * 2.5)))
       .setPadding(pad, pad, pad, pad)
-      .setWordWrapWidth(L.width * 0.62, true)
+      .setWordWrapWidth(L.width * 0.92, true)
       .setPosition(L.margin, L.height - L.margin);
     this.refreshDebugPanel();
   }
@@ -728,8 +731,15 @@ export class GameScene extends Phaser.Scene {
     if (!this.debugPanel) return;
     this.debugNextRefresh = performance.now() + 250;
     const d = this.audio.diagnostics;
+    const b = this.balance.diagnostics;
+    const c = this.session.config;
     this.debugPanel.setText(
       [
+        `CONFIG ${b.profile}${b.requested !== b.profile ? ` (asked ${b.requested})` : ''} · ${b.configId} · schema ${b.schemaVersion}`,
+        `source ${b.source} · ${b.status} · ${b.loadMs} ms${b.unknownProfile ? ` · unknown "${b.unknownProfile}"` : ''}`,
+        ...(b.fallbackReason ? [`fallback: ${b.fallbackReason}`] : []),
+        `lives ${c.startLives} · speed ${c.startSpeedDegPerSec}+${c.speedStepDegPerSec}→${c.maxSpeedDegPerSec}°/s`,
+        `score ${c.scoreHit}/${c.scorePerfect} · ±${c.perfectHalfWindowDeg}°/±${c.hitHalfWindowDeg}° · lock ${c.inputLockMs} ms`,
         `AUDIO ${d.state} · sound ${d.enabled ? 'ON' : 'OFF'} · session ${d.session}`,
         `unlock ${d.unlockAttempts} (ok ${d.resumeOk} / fail ${d.resumeFailed}) · ctx #${d.contextsCreated}`,
         `last: ${d.lastUnlock}`,
