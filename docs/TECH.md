@@ -21,6 +21,7 @@ src/
   style.css             Locked full-screen shell, safe-area insets
   core/                 PURE logic — no Phaser/DOM imports, unit-tested
     config.ts           GameConfig type, DEFAULT_CONFIG, validateConfig, resolveConfig
+    balance.ts          Balance JSON schema: strict validation, safe ranges, profile allowlist
     shot.ts             evaluateShot(): PERFECT / HIT / MISS from a captured angle
     session.ts          GameSession: phases, score, lives, combo, speed, lock, clock
     ring.ts             Sector geometry & angle helpers
@@ -28,6 +29,8 @@ src/
     viewport.ts         Backing-store size for crisp high-DPI rendering
     palette.ts          Neon colours (mint, pink, yellow, violet)
     version.ts          APP_VERSION (injected from package.json)
+  config/
+    loadBalance.ts      Fetch profile JSON (timeout, no-store), fall back to bundled Classic
   feedback/             PURE — no Phaser/DOM, unit-tested
     config.ts           FeedbackConfig, FEEDBACK values, resolveFeedback (reduced motion), validateFeedback
     math.ts             allocateParticles (cap), countUpValue, lerpRange, attackRecovery envelope
@@ -59,9 +62,19 @@ tests/                  Vitest specs for src/core, src/feedback, src/audio
 - **Backgrounding:** `advanceTo` clamps each step to `maxStepMs` (100 ms), and
   the scene calls `resync(now)` on Phaser's `VISIBLE` event, so resuming
   never jumps the ring.
-- **Config:** `DEFAULT_CONFIG` holds every balance number. `resolveConfig(overrides)`
-  merges a partial object (e.g. a future remote JSON) and validates it. No
-  network code exists yet.
+- **Config:** `DEFAULT_CONFIG` holds every number. Balance values can come
+  from `public/config/<profile>.json` (v0.3.0, see [CONFIG.md](CONFIG.md)):
+  `main.ts` awaits `loadBalance()` **before** creating the Phaser game and
+  passes the result to `new GameScene(balance)`. `validateBalanceFile()`
+  checks the untrusted JSON strictly; `toGameConfig()` maps it through
+  `resolveConfig()` → frozen `GameConfig`. The session never sees anything
+  else, so formulas are not duplicated and PLAY AGAIN reuses the same object.
+  Any failure (HTTP, network, 2 s timeout, malformed JSON, invalid values,
+  schema, profile mismatch) → bundled Classic (`BUNDLED_CLASSIC`, derived from
+  `DEFAULT_CONFIG`) with the reason in the `?debug` panel /
+  `__colorPulse.balance()`. The fetch URL is `import.meta.env.BASE_URL +
+  'config/<allowlisted profile>.json?v=<time>'` (relative, works under
+  `/color-pulse/`). CI runs `npm run validate:config` before build/deploy.
 
 ### Rendering (GameScene)
 

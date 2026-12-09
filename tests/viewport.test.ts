@@ -52,3 +52,22 @@ describe('computeLayout', () => {
     }
   });
 });
+
+describe('lives HUD fits every balance profile', () => {
+  it('lays out up to 5 hearts (BALANCE_RULES max) without overlap', async () => {
+    const { BALANCE_RULES } = await import('../src/core/balance');
+    const n = BALANCE_RULES.startLives.max;
+    // iPhone SE, iPhone 13, small Android, tablet landscape (CSS px × dpr irrelevant: layout is proportional)
+    for (const [w, h] of [[320, 568], [390, 664], [360, 640], [1024, 768]] as const) {
+      const L = computeLayout(w, h);
+      const glow = L.heartWidth * 1.35; // drawLives glow
+      const left = L.centerX - ((n - 1) / 2) * L.lifeSpacing - glow / 2;
+      const right = L.centerX + ((n - 1) / 2) * L.lifeSpacing + glow / 2;
+      expect(glow).toBeLessThan(L.lifeSpacing); // neighbours never touch
+      expect(left).toBeGreaterThan(L.centerX - (L.unit * 100) / 2); // inside the column
+      expect(right).toBeLessThan(L.soundX - L.soundSize); // clear of the sound toggle
+      expect(L.livesY - glow / 2).toBeGreaterThan(L.scoreY + L.scoreSize * 0.45); // below the score
+      expect(L.livesY + glow / 2).toBeLessThan(L.feedbackTopY); // above floating text band
+    }
+  });
+});

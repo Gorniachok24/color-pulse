@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "configId": "relax-v1",
+  "profile": "relax",
+  "description": "EXPERIMENTAL: slower ring, more lives. Not a validated balance.",
+  "balance": {
+    "startLives": 5,
+    "startSpeedDegPerSec": 45,
+    "speedStepDegPerSec": 2,
+    "maxSpeedDegPerSec": 120,
+    "scoreHit": 10,
+    "scorePerfect": 20,
+    "perfectHalfWindowDeg": 10,
+    "hitHalfWindowDeg": 40,
+    "inputLockMs": 180
+  }
+}

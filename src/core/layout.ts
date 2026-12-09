@@ -20,6 +20,8 @@ export interface Layout {
   readonly livesY: number;
   readonly lifeRadius: number;
   readonly lifeSpacing: number;
+  /** Width of one heart in the lives HUD. */
+  readonly heartWidth: number;
   /** Floating feedback text (+10 / PERFECT) start line, between HUD and ring. */
   readonly feedbackY: number;
   readonly feedbackSize: number;
@@ -87,6 +89,7 @@ export function computeLayout(width: number, height: number): Layout {
     livesY: height * 0.14,
     lifeRadius: unit * 1.8,
     lifeSpacing: unit * 8,
+    heartWidth: unit * 1.8 * 2.6,
     feedbackY: ringTop - unit * 13,
     feedbackSize: Math.round(unit * 7.5),
     feedbackTopY: height * 0.14 + unit * 4,

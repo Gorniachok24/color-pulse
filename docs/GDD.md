@@ -164,6 +164,22 @@ a shot. Missing or blocked audio never affects gameplay.
 and idle amplitude ×0.35 / ×0.3, shake ×0.25, flashes ×0.5, no light wave.
 No effect flashes faster than once per shot (no strobe).
 
+## 3b. Balance profiles — v0.3.0 (CP-004)
+
+Balance numbers live in `public/config/<profile>.json` (field reference and
+editing workflow: [CONFIG.md](CONFIG.md)). Selected with `?profile=`.
+
+| Parameter | Relax | **Classic** | Hardcore |
+|---|---:|---:|---:|
+| Starting lives | 5 | **3** | 2 |
+| Initial speed (°/s) | 45 | **80** | 120 |
+| Speed step (°/s) | 2 | **5** | 10 |
+| Max speed (°/s) | 120 | **240** | 320 |
+
+All other values equal Classic. Classic is the default and the accepted
+baseline; Relax and Hardcore are **experimental**, not validated balance.
+If a profile file is missing or invalid the game plays bundled Classic.
+
 ## 4. Geometry conventions (shared with engineering)
 
 - Angles in degrees; **0° = straight up** (the shooting direction), growing

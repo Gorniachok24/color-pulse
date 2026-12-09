@@ -3,12 +3,10 @@
 AI-assisted mobile arcade game prototype — portrait, single-tap, neon minimalist.
 Built with **Phaser 3 + TypeScript + Vite**.
 
-Current milestone: **CP-003 — Game feel & juice** (`v0.2.0`): tap when the ring
-sector matching the ball's colour reaches the top. PERFECT / HIT / MISS, score,
-combo, three lives, speed ramp, Game Over and instant restart — now with idle
-and tap animation, sector pulses, particles, floating text, miss vignette and
-shake, staged Game Over with confetti, procedural Web Audio with a sound
-toggle, and `prefers-reduced-motion` support.
+Current milestone: **CP-004 — Remote config & balance** (`v0.3.0`): balance
+is loaded from editable JSON profiles (`?profile=classic|relax|hardcore`)
+with strict validation and safe fallback — see [`docs/CONFIG.md`](docs/CONFIG.md).
+Earlier: game feel, hearts, procedural audio (v0.2.0), core loop (v0.1.0).
 Rules: [`docs/GDD.md`](docs/GDD.md).
 
 - Live build (after merge to `main` and Pages enabled): https://gorniachok24.github.io/color-pulse/

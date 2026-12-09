@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "configId": "classic-v1",
+  "profile": "classic",
+  "description": "Accepted baseline balance (v0.1.0–v0.2.0).",
+  "balance": {
+    "startLives": 3,
+    "startSpeedDegPerSec": 80,
+    "speedStepDegPerSec": 5,
+    "maxSpeedDegPerSec": 240,
+    "scoreHit": 10,
+    "scorePerfect": 20,
+    "perfectHalfWindowDeg": 10,
+    "hitHalfWindowDeg": 40,
+    "inputLockMs": 180
+  }
+}
