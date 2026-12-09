@@ -198,7 +198,7 @@ arguments.
 - **Unit tests (in repo, CI):** Vitest, `tests/*.test.ts` — 163 tests at v0.4.0 (139 at v0.3.0) covering
   rules, geometry, session, layout, feedback config, audio lifecycle, balance validation and
   config loading. Config files are validated by `tests/configFiles.test.ts`.
-  CP-005 adds `tests/simulation.test.ts` (162 tests in total).
+  CP-005 adds `tests/simulation.test.ts` (163 tests in total at v0.4.0 and v1.0.0).
 - **Synthetic playtests (opt-in, not in CI):** `npm run simulate` — deterministic simulator on
   `GameSession`; outputs to git-ignored `sim-results/` ([SIMULATION.md](SIMULATION.md)).
 - **Browser smoke tests (not in repo):** each milestone was additionally checked with

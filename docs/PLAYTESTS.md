@@ -90,6 +90,18 @@ Temporary visual overlap is an accepted prototype trade-off (decision D-P9).
 
 **Outcome:** CP-004A accepted; tag `v0.3.0`.
 
+## PT-006 — Final acceptance (M6 · CP-006)
+Device / browser: real iPhone, Safari (Product Owner). Build actually tested: **v0.4.0**
+(production at the time, `353901f`). Checklist: [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+
+- Result reported by the PO: **9/9 checks passed, no remarks.**
+- v1.0.0 (`f9313cc`) contains **no game code changes** relative to v0.4.0 (verified:
+  `git diff v0.4.0 v1.0.0` over `src/`, `public/`, `tests/`, `index.html` is empty); only
+  documentation and the `package.json` version (shown as the in-game version label) changed.
+- Not recorded: per-item results, ratings, session duration, which profiles were played.
+
+**Outcome:** M6 accepted; tag `v1.0.0` → `f9313cc` created by the PO. Prototype closed.
+
 ## Template for the next playtest
 ```
 ## PT-00N — <build / task>

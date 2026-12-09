@@ -6,9 +6,9 @@ Everything needed is in this repository. Previous AI conversations are not requi
 |---|---|
 | Repository | https://github.com/Gorniachok24/color-pulse |
 | Production | https://gorniachok24.github.io/color-pulse/ (`?profile=relax|hardcore`, `&debug` for diagnostics) |
-| Accepted release | v0.4.0 — Automated Playtesting (tag `v0.4.0` → `353901f`) |
+| Accepted release | v1.0.0 — Prototype Release (tag `v1.0.0` → `f9313cc`) |
 | Status | [PROJECT_STATUS.md](PROJECT_STATUS.md) |
-| Current milestone | M6 — Prototype Release: CP-006 — in review, candidate v1.0.0 (accepted release stays v0.4.0 until acceptance) |
+| Current milestone | None — prototype closed after M6. New work needs a separate Product Owner decision |
 
 ## Team roles
 - **Product Owner (human):** vision and priorities; approves scope, balance and feel; real-device
@@ -35,9 +35,9 @@ PERFECT/HIT/MISS judged at the input timestamp, three hearts, speed ramp, Game O
 restart, strong procedural VFX and Web Audio, reduced-motion support, and balance loaded from
 validated JSON profiles (Classic default; Relax/Hardcore experimental). M1–M4 were accepted
 after real-iPhone playtests by the Product Owner; CP-DOC-001 and M5 (deterministic synthetic
-playtesting, v0.4.0, [SIMULATION.md](SIMULATION.md)) are accepted. M6 (CP-006, final
-verification, candidate v1.0.0) is in review ([RETROSPECTIVE.md](RETROSPECTIVE.md),
-[RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)). Open issues: flaky headless
+playtesting, v0.4.0, [SIMULATION.md](SIMULATION.md)) are accepted. M6 (v1.0.0) is accepted after
+the final iPhone check (PT-006, 9/9); prototype development is closed
+([RETROSPECTIVE.md](RETROSPECTIVE.md)). Open issues: flaky headless
 smoke timing, single-device testing, unverified iOS audio edge cases, no live test of
 config-only publishing, no commercial validation, no measured AI cost
 ([PROJECT_STATUS.md § Open issues](PROJECT_STATUS.md#open-issues-and-limitations)).

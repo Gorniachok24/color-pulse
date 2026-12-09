@@ -1,7 +1,9 @@
 # v1.0.0 — final manual acceptance (iPhone Safari)
 
-For the Product Owner, after the CP-006 PR is merged and "Deploy to GitHub Pages" is green.
-About 10 minutes. Record the result as a new entry in [PLAYTESTS.md](PLAYTESTS.md).
+**Result (final):** the Product Owner ran the final iPhone Safari check on the production
+build v0.4.0 — **9/9 passed, no remarks** ([PT-006](PLAYTESTS.md#pt-006--final-acceptance-m6--cp-006)).
+v1.0.0 has no game code changes relative to v0.4.0. Per-item results were not recorded, so
+this document does not map the PO's 9 checks onto the rows below. Kept as a reusable template.
 
 URL: https://gorniachok24.github.io/color-pulse/ (reload once to bypass cache; up to ~10 min
 CDN delay is possible).

@@ -1,6 +1,6 @@
 # COLOR PULSE — Game Design Document
 
-> Owner: Principal Game Designer. Status: rules unchanged since **v0.3.0** (M1–M4); accepted release v0.4.0, v1.0.0 in review. Implemented rules: §3;
+> Owner: Principal Game Designer. Status: rules unchanged since **v0.3.0** (M1–M4); accepted release v1.0.0 (prototype closed). Implemented rules: §3;
 > game feel: §3a; balance profiles: §3b. Project state: [PROJECT_STATUS.md](PROJECT_STATUS.md);
 > design decisions and their evidence: [DECISIONS.md](DECISIONS.md); playtests: [PLAYTESTS.md](PLAYTESTS.md).
 
