@@ -1,6 +1,6 @@
 # Retrospective — COLOR PULSE prototype (M0–M6)
 
-Written at CP-006 (v1.0.0 candidate). Facts are verified in the repository or in Product Owner
+Written at CP-006, finalized at CP-006A after acceptance (v1.0.0, tag → `f9313cc`). **The prototype is closed.** Facts are verified in the repository or in Product Owner
 reports; anything else is marked as a hypothesis. No savings, costs or durations are invented
 ([COST_LOG.md](COST_LOG.md)).
 
@@ -11,8 +11,10 @@ reports; anything else is marked as a hypothesis. No savings, costs or durations
 - Data-driven balance: three validated JSON profiles loaded at runtime with whole-config fallback.
 - Deterministic synthetic playtesting: 9,000 sessions in ~2.6 s, byte-identical reruns
   (report SHA-256 `3b883c79…`, unchanged from CP-005 to CP-006).
-- Quality gates: 163 unit tests, CI on every PR, automatic Pages deploy; releases v0.0.1–v0.4.0
-  tagged by the PO; 8 merged PRs before CP-006.
+- Quality gates: 163 unit tests, CI on every PR, automatic Pages deploy; releases v0.0.1–v1.0.0
+  tagged by the PO; 9 merged PRs through M6.
+- Final acceptance: PO iPhone Safari check 9/9, no remarks (PT-006, on v0.4.0; v1.0.0 has no
+  game code changes); independent review passed.
 - Zero additional infrastructure spend reported; one runtime dependency (Phaser).
 - Project memory in the repository (AGENTS/HANDOFF/STATUS/DECISIONS/PLAYTESTS) — the project
   survived several agent context resets without loss.
@@ -64,6 +66,6 @@ no commercial validation, flaky headless timing checks, uncalibrated synthetic p
   one PO session of ~50 s is a coincidence of magnitude, not calibration).
 - Color Pulse has product or commercial potential — no player, retention or monetization data.
 
-## Suggested next steps (need PO approval)
+## After closure — options only (each needs a separate PO decision)
 Human playtests beyond the PO; a Go/No-Go decision per [METHODOLOGY.md](METHODOLOGY.md);
 if Go, extract the Starter Kit; optionally expose shot timing in `?debug` to settle smoke flakiness.

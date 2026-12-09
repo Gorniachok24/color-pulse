@@ -43,14 +43,12 @@ Deterministic simulator on `src/core` (seeded streams, virtual clock, four playe
 investigation — [SIMULATION.md](SIMULATION.md). One review-correction round.
 Limit: synthetic simulation does **not** validate fun, retention or commercial demand.
 
-## Current
-
-### M6 — Prototype release · CP-006 · v1.0.0 (candidate) · in review
+### M6 — Prototype release · CP-006 · PR #9 · v1.0.0 · accepted
 Final verification (checks, 9,000-session baseline hash, live-site smoke test of all
-profiles), manual iPhone checklist [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md),
-[RETROSPECTIVE.md](RETROSPECTIVE.md), version 1.0.0. No new features. Not accepted until
-ChatGPT review and Product Owner acceptance on device.
+profiles), [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), [RETROSPECTIVE.md](RETROSPECTIVE.md),
+version 1.0.0. PO device acceptance: [PT-006](PLAYTESTS.md#pt-006--final-acceptance-m6--cp-006).
 
-## Next
-Not defined. Options (each needs PO approval): human playtests beyond the PO, Go/No-Go per
+## Status: prototype closed
+Development of the COLOR PULSE prototype is complete (CP-006A closure). No milestone is
+planned. Any further product initiative requires a separate Product Owner decision. Options: human playtests beyond the PO, Go/No-Go per
 [METHODOLOGY.md](METHODOLOGY.md), Starter Kit extraction — see [RETROSPECTIVE.md](RETROSPECTIVE.md).

@@ -1,19 +1,19 @@
 # Project status
 
-> **Read this first.** Last updated by CP-006 (final verification & prototype release, in review).
+> **Read this first.** Last updated by CP-006A (prototype closure). **Prototype development is complete.**
 > Update after every accepted milestone (see [METHODOLOGY.md § Maintenance](METHODOLOGY.md#documentation-maintenance-protocol)).
 
 | | |
 |---|---|
 | Repository | https://github.com/Gorniachok24/color-pulse |
 | Production | https://gorniachok24.github.io/color-pulse/ (GitHub Pages, deployed from `main`) |
-| Accepted release | **v0.4.0 — Automated Playtesting**, tag `v0.4.0` → `353901f` (merge of PR #8) |
-| Game version | `1.0.0` candidate on the CP-006 branch (`package.json`, shown bottom-right in game); `main` = `0.4.0` until merge |
-| Current step | **CP-006 — Final Verification & Prototype Release (M6, v1.0.0)**: in review, *not accepted*; PO device check: [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) |
-| Next milestone | none defined — see [RETROSPECTIVE.md](RETROSPECTIVE.md) |
+| Accepted release | **v1.0.0 — Prototype Release**, tag `v1.0.0` → `f9313cc` (merge of PR #9) |
+| Game version | `1.0.0` (`package.json`, shown bottom-right in game) |
+| Current step | **Closed.** M6 accepted (PT-006: iPhone Safari 9/9). CP-006A closure docs in review. |
+| Next milestone | **None.** Any further product initiative requires a separate Product Owner decision ([RETROSPECTIVE.md](RETROSPECTIVE.md)) |
 | Additional infrastructure spend | $0 reported ([COST_LOG.md](COST_LOG.md)) |
 
-## What exists (verified in repository at `6553102`)
+## What exists (verified in repository at `f9313cc` = tag `v1.0.0`)
 
 - Playable single-tap arcade game: READY → PLAYING → GAME OVER → PLAY AGAIN.
 - Classic balance (3 lives, 80→240 °/s, +5 °/s, HIT 10 / PERFECT 20, ±10° / ±40°, 180 ms lock)
@@ -41,7 +41,7 @@
 | M4 Remote config & balance | CP-004, CP-004A | #5, #6 | v0.3.0 | accepted |
 | Checkpoint | CP-DOC-001 | #7 | none | accepted |
 | M5 Automated playtesting | CP-005 | #8 | v0.4.0 | accepted |
-| M6 Prototype release | CP-006 | (open PR) | v1.0.0 (candidate) | in review |
+| M6 Prototype release | CP-006 | #9 | v1.0.0 | accepted |
 
 Details: [ROADMAP.md](ROADMAP.md). Playtests: [PLAYTESTS.md](PLAYTESTS.md). Decisions: [DECISIONS.md](DECISIONS.md).
 
