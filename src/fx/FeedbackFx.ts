@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import type { Layout } from '../core/layout';
-import { BACKGROUND, MISS_RED, PERFECT_WHITE, SECTOR_COLORS, toCssHex } from '../core/palette';
+import { BACKGROUND, HEART_RED, MISS_RED, PERFECT_WHITE, SECTOR_COLORS, toCssHex } from '../core/palette';
 import { buildSectors, toScreenRadians, type RingConfig } from '../core/ring';
 import { localAngleUnderShooter } from '../core/shot';
 import type { ShotResult } from '../core/session';
 import { GOLD, type FeedbackConfig, type ParticleBurst } from '../feedback/config';
+import { heartPoints } from '../feedback/heart';
 import { allocateParticles, attackRecovery } from '../feedback/math';
 
 const SPARK = 'fx-spark';
@@ -14,6 +15,19 @@ const VIGNETTE = 'fx-vignette';
 const SPARK_D = 24;
 const FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
+
+/** Draws a filled heart `width` wide centred on the graphics origin. */
+export function drawHeart(
+  g: Phaser.GameObjects.Graphics,
+  width: number,
+  color: number,
+  alpha = 1,
+  stroke?: { readonly color: number; readonly width: number },
+): void {
+  const pts = heartPoints(width);
+  g.fillStyle(color, alpha).fillPoints(pts, true, true);
+  if (stroke) g.lineStyle(stroke.width, stroke.color, 1).strokePoints(pts, true, true);
+}
 
 interface FloatLine {
   readonly text: string;
@@ -25,6 +39,7 @@ interface FloatLine {
 
 export interface FxStats {
   readonly particlesAlive: number;
+  readonly heartParticles: number;
   readonly floatingActive: number;
   readonly fxObjects: number;
   readonly ringFxObjects: number;
@@ -55,6 +70,7 @@ export class FeedbackFx {
   private readonly perfectEmitter: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly accentEmitter: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly confettiEmitter: Phaser.GameObjects.Particles.ParticleEmitter;
+  private readonly heartEmitter: Phaser.GameObjects.Particles.ParticleEmitter;
   private readonly emitters: Phaser.GameObjects.Particles.ParticleEmitter[];
 
   private readonly textPool: Phaser.GameObjects.Text[] = [];
@@ -104,7 +120,15 @@ export class FeedbackFx {
       },
       12,
     );
-    this.emitters = [this.hitEmitter, this.perfectEmitter, this.accentEmitter, this.confettiEmitter];
+    // Heart shards: above the Game Over dim so the final heart is seen breaking.
+    this.heartEmitter = make(SPARK, { ...base, tint: [HEART_RED, HEART_RED, MISS_RED, 0xff7a8a] }, 11);
+    this.emitters = [
+      this.hitEmitter,
+      this.perfectEmitter,
+      this.accentEmitter,
+      this.confettiEmitter,
+      this.heartEmitter,
+    ];
 
     this.vignette = scene.add.image(0, 0, VIGNETTE).setOrigin(0).setAlpha(0).setDepth(8);
   }
@@ -130,6 +154,7 @@ export class FeedbackFx {
     this.configure(this.hitEmitter, burst(this.cfg.hit.particles));
     this.configure(this.perfectEmitter, burst(this.cfg.perfect.particles));
     this.configure(this.accentEmitter, burst(this.cfg.perfect.particles));
+    this.configure(this.heartEmitter, { ...burst(this.cfg.lifeLoss.particles), gravityY: 240 * dpr });
     const c = this.cfg.gameOver.confetti;
     this.configure(this.confettiEmitter, {
       ...burst(c),
@@ -211,25 +236,31 @@ export class FeedbackFx {
     );
   }
 
-  /** Lost-life dot: flashes white, swells, then shrinks away. */
-  loseLife(x: number, y: number, radius: number): void {
-    const m = this.cfg.miss;
-    const dot = this.scene.add.circle(x, y, radius, MISS_RED);
-    const flash = this.scene.add.circle(x, y, radius, 0xffffff);
-    this.fxLayer.add([dot, flash]);
-    this.scene.tweens.add({ targets: [dot, flash], scale: 1.5, duration: m.lifeFlashMs, ease: 'Quad.easeOut' });
-    this.scene.tweens.add({ targets: flash, alpha: 0, delay: m.lifeFlashMs, duration: 120 });
+  /**
+   * Lost heart: a copy of the HUD heart swells to `swellScale` (swellMs),
+   * flashes, and at `breakAtMs` is replaced by a burst of red shards that
+   * fade out by `totalMs`. The HUD slot underneath already shows the dark
+   * "lost" silhouette, so the remaining hearts never move.
+   */
+  loseLife(x: number, y: number, width: number): void {
+    const l = this.cfg.lifeLoss;
+    const ghost = this.scene.add.graphics({ x, y });
+    drawHeart(ghost, width * 1.35, HEART_RED, 0.3);
+    drawHeart(ghost, width, HEART_RED, 1);
+    const flash = this.scene.add.graphics({ x, y }).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
+    drawHeart(flash, width, 0xffffff, 0.85);
+    this.fxLayer.add([ghost, flash]);
     this.scene.tweens.add({
-      targets: dot,
-      scale: 0,
-      alpha: 0,
-      delay: m.lifeFlashMs,
-      duration: m.lifeShrinkMs,
-      ease: 'Back.easeIn',
-      onComplete: () => {
-        dot.destroy();
-        flash.destroy();
-      },
+      targets: [ghost, flash],
+      scale: l.swellScale,
+      duration: l.swellMs,
+      ease: 'Quad.easeOut',
+    });
+    this.scene.tweens.add({ targets: flash, alpha: 1, duration: l.swellMs, ease: 'Quad.easeIn' });
+    this.scene.time.delayedCall(l.breakAtMs, () => {
+      ghost.destroy();
+      flash.destroy();
+      this.burst(this.heartEmitter, l.particles.count, x, y);
     });
   }
 
@@ -439,6 +470,7 @@ export class FeedbackFx {
   stats(): FxStats {
     return {
       particlesAlive: this.particlesAlive(),
+      heartParticles: this.heartEmitter.getAliveParticleCount(),
       floatingActive: this.activeTexts.size,
       fxObjects: this.fxLayer.length,
       ringFxObjects: this.ringFx.length - this.pulses.length,
